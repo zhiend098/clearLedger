@@ -3,168 +3,169 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClearLedger — Debt Billing &amp; Statement Management</title>
-  <!-- Tailwind CSS via CDN -->
+  <title>clearLedger</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-              900: '#312e81',
-            }
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
           }
         }
       }
     };
   </script>
+
   <style>
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', system-ui, sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
-      -webkit-tap-highlight-color: transparent;
     }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
-
+    /* Clean Print Styles for Formal Statement of Account (SOA) & Payment Acknowledgment */
     @media print {
-      html, body {
-        height: auto !important;
-        overflow: visible !important;
+      @page {
+        size: portrait;
+        margin: 10mm;
+      }
+
+      body {
         background: #ffffff !important;
         margin: 0 !important;
         padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
-      #login-view,
-      #app-shell,
-      #view-record-modal,
-      #ack-modal,
-      #confirm-modal,
-      #toast-container,
+
+      body * {
+        visibility: hidden;
+      }
+
+      /* Default Print Mode: Statement of Account */
+      body:not(.printing-ack) #soa-modal,
+      body:not(.printing-ack) #soa-modal * {
+        visibility: visible;
+      }
+
+      body:not(.printing-ack) #soa-modal {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+      }
+
+      body:not(.printing-ack) #soa-modal > div {
+        max-width: 100% !important;
+        width: 100% !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+
+      body:not(.printing-ack) #soa-printable-area {
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 4mm !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+
+      /* Acknowledgment Slip Print Mode */
+      body.printing-ack #ack-modal,
+      body.printing-ack #ack-modal * {
+        visibility: visible;
+      }
+
+      body.printing-ack #ack-modal {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+      }
+
+      body.printing-ack #ack-modal > div {
+        max-width: 100% !important;
+        width: 100% !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+
+      body.printing-ack #ack-printable-area {
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 4mm !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+
       .no-print {
         display: none !important;
-      }
-      #soa-modal {
-        position: static !important;
-        inset: auto !important;
-        display: block !important;
-        background: transparent !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        overflow: visible !important;
-      }
-      #soa-modal > div {
-        box-shadow: none !important;
-        border: none !important;
-        border-radius: 0 !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-      }
-      #soa-printable-area {
-        position: static !important;
-        width: 100% !important;
-        max-height: none !important;
-        overflow: visible !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
-      }
-      body.printing-ack #soa-modal {
-        display: none !important;
-      }
-      body.printing-ack #ack-modal {
-        position: static !important;
-        inset: auto !important;
-        display: block !important;
-        background: transparent !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        overflow: visible !important;
-      }
-      body.printing-ack #ack-modal > div {
-        box-shadow: none !important;
-        border: none !important;
-        border-radius: 0 !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-      }
-      body.printing-ack #ack-printable-area {
-        position: static !important;
-        width: 100% !important;
-        max-height: none !important;
-        overflow: visible !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
-      }
-      @page {
-        size: letter portrait;
-        margin: 0.4in;
+        visibility: hidden !important;
       }
     }
   </style>
 </head>
-<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="min-h-screen antialiased selection:bg-indigo-600 selection:text-white">
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none no-print"></div>
 
   <!-- =====================================================================
-       1. SECURE LOGIN SCREEN
+       1. SECURE GATEKEEPER LOGIN VIEW
        ===================================================================== -->
-  <div id="login-view" class="min-h-screen flex flex-col justify-center items-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950">
-    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200/80 overflow-hidden">
-      <div class="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-indigo-500 to-emerald-500"></div>
-
+  <section id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 no-print">
+    <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200/70 overflow-hidden">
       <div class="p-6 sm:p-8">
+        <!-- Brand Header -->
         <div class="flex items-center gap-3 mb-6">
           <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30">
             <i data-lucide="landmark" class="w-6 h-6"></i>
           </div>
           <div>
-            <h1 class="text-xl font-bold tracking-tight text-slate-900">ClearLedger</h1>
-            <p class="text-xs font-medium text-slate-500">Debt Billing &amp; Statement Portal</p>
+            <h1 class="text-xl font-bold tracking-tight text-slate-900">clearLedger</h1>
+            <p class="text-xs font-medium text-slate-500">CAB &bull; Debt &amp; Installment Billing Portal</p>
           </div>
         </div>
 
         <div class="mb-6">
-          <h2 class="text-lg font-semibold text-slate-900">Sign in to your workspace</h2>
-          <p class="text-sm text-slate-500 mt-0.5">Manage borrower accounts, interest schedules, and SOAs.</p>
+          <h2 class="text-lg font-semibold text-slate-900">Sign in to Workspace</h2>
+          <p class="text-xs text-slate-500 mt-1">Encrypted local vault (PBKDF2-SHA256) with automatic idle session lock.</p>
         </div>
 
+        <!-- Login Form -->
         <form id="login-form" class="space-y-4">
           <div>
-            <label for="login-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Username or Email</label>
+            <label for="login-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Username</label>
             <div class="relative">
               <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                 <i data-lucide="user" class="w-4 h-4"></i>
@@ -173,8 +174,8 @@
                 type="text"
                 id="login-username"
                 required
-                placeholder="admin"
                 autocomplete="username"
+                placeholder="Enter username"
                 class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
               />
             </div>
@@ -190,15 +191,15 @@
                 type="password"
                 id="login-password"
                 required
-                placeholder="••••••••"
                 autocomplete="current-password"
-                class="w-full pl-10 pr-11 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
+                placeholder="Enter password"
+                class="w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
               />
               <button
                 type="button"
                 id="toggle-password-btn"
-                aria-label="Toggle password visibility"
-                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition"
+                aria-label="Toggle Password Visibility"
+                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600"
               >
                 <i data-lucide="eye" id="toggle-password-icon" class="w-4 h-4"></i>
               </button>
@@ -207,63 +208,64 @@
 
           <div class="flex items-center justify-between pt-1">
             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-              <input type="checkbox" id="remember-session" checked class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span class="text-xs font-medium text-slate-600">Remember session</span>
+              <input type="checkbox" id="remember-session" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span class="text-xs text-slate-600">Keep session active (12h max)</span>
             </label>
-            <span class="text-xs text-slate-400 font-mono">TLS/Local Vault</span>
+            <button
+              type="button"
+              id="open-change-cred-from-login-btn"
+              class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 hover:underline"
+            >
+              Change Password
+            </button>
           </div>
 
-          <div id="login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
+          <!-- Inline Login Error Box -->
+          <div id="login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
             <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
-            <span id="login-error-text">Invalid credentials. Please check your username and password.</span>
+            <span id="login-error-text">Invalid credentials.</span>
           </div>
 
           <button
             type="submit"
             id="login-submit-btn"
-            class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2"
+            class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2"
           >
-            <i data-lucide="shield-check" class="w-4 h-4"></i>
-            <span>Sign In Securely</span>
+            <span>Unlock Billing Dashboard</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </form>
+      </div>
 
-        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-          <span id="auth-status-hint" class="flex items-center gap-1.5">
-            <i data-lucide="key-round" class="w-3.5 h-3.5 text-indigo-500"></i>
-            <span>PBKDF2-SHA256 Vault</span>
-          </span>
-          <button
-            type="button"
-            id="open-change-cred-from-login-btn"
-            class="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline transition"
-          >
-            Change Password
-          </button>
-        </div>
+      <!-- Security Notice Footer -->
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-slate-500">
+        <span class="flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+          <span>Default: <strong class="font-mono text-slate-700">admin</strong> / <strong class="font-mono text-slate-700">admin123</strong></span>
+        </span>
+        <span class="font-mono text-indigo-600 font-semibold">PBKDF2</span>
       </div>
     </div>
-    <p class="text-xs text-slate-400 mt-6 text-center">ClearLedger Billing Suite &bull; Protected Local Vault</p>
-  </div>
+  </section>
 
   <!-- =====================================================================
-       2. MAIN AUTHENTICATED APPLICATION SHELL
+       2. AUTHENTICATED APPLICATION SHELL
        ===================================================================== -->
-  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row bg-slate-50">
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row">
 
-    <!-- DESKTOP SIDEBAR -->
-    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-slate-900 text-slate-200 border-r border-slate-800 z-30 no-print">
-      <div class="flex items-center gap-3 px-6 h-16 border-b border-slate-800/80">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/30">
-          <i data-lucide="landmark" class="w-5 h-5"></i>
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-slate-900 text-slate-200 border-r border-slate-800 z-30 no-print">
+      <div class="p-6 flex items-center gap-3 border-b border-slate-800">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/30 font-extrabold text-xs tracking-wider">
+          CAB
         </div>
         <div>
-          <span class="font-bold text-white tracking-tight text-base block leading-none">ClearLedger</span>
-          <span class="text-[11px] text-slate-400 font-medium">Billing &amp; SOA Suite</span>
+          <span class="font-bold text-base tracking-tight text-white block">clearLedger</span>
+          <span class="text-[11px] text-slate-400 block">Receivables &amp; Billing</span>
         </div>
       </div>
 
-      <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+      <nav class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto">
         <button data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-left">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
           <span>Dashboard</span>
@@ -271,235 +273,221 @@
         <button data-nav="records" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-left">
           <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
           <span>Debt Records</span>
-          <span id="sidebar-record-count" class="ml-auto text-xs font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+          <span id="sidebar-record-count" class="ml-auto text-[11px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
         </button>
         <button data-nav="add-record" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-left">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
-          <span>Add New Record</span>
+          <span>New Debt Record</span>
         </button>
         <button data-nav="categories" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-left">
           <i data-lucide="tags" class="w-4 h-4"></i>
-          <span>Debt Uses, Banks &amp; Wallets</span>
+          <span>Debt Uses &amp; Banks</span>
         </button>
       </nav>
 
-      <div class="p-4 border-t border-slate-800/80 space-y-3">
-        <button id="open-security-modal-btn" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-indigo-300 hover:text-white bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 transition">
-          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-          <span>Security &amp; Password</span>
-        </button>
-        <button id="reset-demo-btn-desktop" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          <span>Reset Defaults</span>
-        </button>
-        <div class="flex items-center justify-between bg-slate-800/70 px-3 py-2.5 rounded-xl">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 font-bold text-xs flex items-center justify-center shrink-0">
-              CAB
-            </div>
-            <div class="truncate">
-              <p id="desktop-user-name" class="text-xs font-semibold text-white truncate">CAB</p>
-              <p class="text-[10px] text-emerald-400 flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Session Active
-              </p>
-            </div>
+      <!-- Sidebar Footer: User & Security Controls -->
+      <div class="p-4 border-t border-slate-800 space-y-2">
+        <div class="px-3 py-2 rounded-xl bg-slate-800/70 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Authenticated</span>
+            <span id="desktop-user-name" class="text-xs font-semibold text-white truncate block">CAB</span>
           </div>
-          <button id="logout-btn-desktop" title="Lock / Sign Out" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-700/50 transition">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
-          </button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="open-security-modal-btn" title="Change Username / Password" class="p-1.5 text-slate-400 hover:text-indigo-400 rounded-lg hover:bg-slate-700/70 transition">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+            </button>
+            <button id="reset-demo-btn-desktop" title="Restore Default Categories & Banks" class="p-1.5 text-slate-400 hover:text-amber-400 rounded-lg hover:bg-slate-700/70 transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
+
+        <button id="logout-btn-desktop" class="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:text-white hover:bg-rose-600/20 border border-rose-500/20 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Lock Session / Sign Out</span>
+        </button>
       </div>
     </aside>
 
-    <!-- CONTENT WRAPPER -->
-    <div class="flex-1 lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-0">
+    <!-- Main Workspace Column -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-w-0 pb-20 lg:pb-0">
 
-      <!-- TOP HEADER BAR -->
-      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-6 h-16 flex items-center justify-between gap-2 no-print">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="lg:hidden w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
-            <i data-lucide="landmark" class="w-4 h-4"></i>
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2 no-print">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <div class="lg:hidden w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 font-extrabold text-[10px] tracking-wider">
+            CAB
           </div>
-          <div class="min-w-0">
-            <h1 id="page-title" class="text-sm sm:text-lg font-bold text-slate-900 leading-tight truncate">Dashboard</h1>
-            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block truncate">Overview of receivables, collections, and billing activity</p>
+          <div class="min-w-0 flex-1">
+            <h1 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 tracking-tight whitespace-nowrap">clearLedger</h1>
+            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Overview of receivables, collections, and billing activity</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          <select id="currency-select" aria-label="Select Currency" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200/70 text-slate-700 px-2 sm:px-2.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer shrink-0">
-            <option value="PHP">₱ PHP</option>
-            <option value="USD">$ USD</option>
-          </select>
-
-          <button onclick="openAddRecordTab()" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-xl shadow-sm shadow-indigo-600/20 transition whitespace-nowrap shrink-0">
-            <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Quick Add Button -->
+          <button
+            onclick="openAddRecordTab()"
+            class="px-3 py-1.5 sm:px-3.5 sm:py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          >
+            <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i>
             <span>New Debt</span>
           </button>
 
-          <button id="security-btn-mobile" type="button" title="Security & Password" aria-label="Security & Password" class="lg:hidden p-2 text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition shrink-0">
+          <!-- Mobile Security / Change Password Button -->
+          <button id="security-btn-mobile" title="Change Username / Password" class="lg:hidden p-2 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition shrink-0">
             <i data-lucide="key-round" class="w-4 h-4"></i>
           </button>
 
-          <button id="logout-btn-mobile" title="Lock / Sign Out" aria-label="Lock / Sign Out" class="lg:hidden p-2 text-slate-500 hover:text-rose-600 hover:bg-slate-100 rounded-xl transition shrink-0">
+          <!-- Mobile Reset Defaults Button -->
+          <button id="reset-demo-btn-mobile" title="Restore Default Categories & Banks" class="hidden sm:inline-flex lg:hidden p-2 text-slate-500 hover:text-amber-600 rounded-xl hover:bg-slate-100 transition shrink-0">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Mobile Logout Button -->
+          <button id="logout-btn-mobile" title="Sign Out" class="lg:hidden p-2 text-slate-500 hover:text-rose-600 rounded-xl hover:bg-slate-100 transition shrink-0">
             <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
         </div>
       </header>
 
-      <!-- MAIN DYNAMIC VIEWS -->
-      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+      <!-- Main Dynamic Content Area -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
 
         <!-- ===============================================================
-             VIEW A: DASHBOARD
+             VIEW A: ANALYTICAL DASHBOARD
              =============================================================== -->
         <section id="view-dashboard" class="space-y-6">
+          <!-- KPI Metrics Grid -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
               <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Receivables</span>
                 <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
                   <i data-lucide="wallet" class="w-4 h-4"></i>
                 </div>
               </div>
-              <p id="kpi-total-receivables" class="text-2xl font-extrabold text-slate-900 font-mono tracking-tight">₱0.00</p>
+              <div id="kpi-total-receivables" class="text-2xl font-bold font-mono text-slate-900">₱0.00</div>
               <div class="mt-2 flex items-center justify-between text-xs">
                 <span class="text-slate-500">Remaining Balance:</span>
-                <span id="kpi-remaining-balance" class="font-semibold text-indigo-600 font-mono">₱0.00</span>
+                <span id="kpi-remaining-balance" class="font-mono font-semibold text-indigo-600">₱0.00</span>
               </div>
             </div>
 
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
               <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Monthly Collectible</span>
                 <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                  <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+                  <i data-lucide="calendar-check" class="w-4 h-4"></i>
                 </div>
               </div>
-              <p id="kpi-monthly-collections" class="text-2xl font-extrabold text-slate-900 font-mono tracking-tight">₱0.00</p>
+              <div id="kpi-monthly-collections" class="text-2xl font-bold font-mono text-slate-900">₱0.00</div>
               <div class="mt-2 flex items-center justify-between text-xs">
                 <span class="text-slate-500">Collected So Far:</span>
-                <span id="kpi-collected-amount" class="font-semibold text-emerald-600 font-mono">₱0.00</span>
+                <span id="kpi-collected-amount" class="font-mono font-semibold text-emerald-600">₱0.00</span>
               </div>
             </div>
 
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
               <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Interest Yield</span>
                 <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                   <i data-lucide="trending-up" class="w-4 h-4"></i>
                 </div>
               </div>
-              <p id="kpi-total-interest" class="text-2xl font-extrabold text-slate-900 font-mono tracking-tight">₱0.00</p>
+              <div id="kpi-total-interest" class="text-2xl font-bold font-mono text-slate-900">₱0.00</div>
               <div class="mt-2 flex items-center justify-between text-xs">
                 <span class="text-slate-500">Principal Deployed:</span>
-                <span id="kpi-total-principal" class="font-semibold text-slate-700 font-mono">₱0.00</span>
+                <span id="kpi-total-principal" class="font-mono font-semibold text-slate-700">₱0.00</span>
               </div>
             </div>
 
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
               <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Active Accounts</span>
                 <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
                   <i data-lucide="users" class="w-4 h-4"></i>
                 </div>
               </div>
-              <p id="kpi-active-accounts" class="text-2xl font-extrabold text-slate-900 font-mono tracking-tight">0</p>
+              <div id="kpi-active-accounts" class="text-2xl font-bold font-mono text-slate-900">0</div>
               <div class="mt-2 flex items-center justify-between text-xs">
                 <span class="text-slate-500">Debt Categories:</span>
-                <span id="kpi-category-count" class="font-semibold text-slate-700">0 Types</span>
+                <span id="kpi-category-count" class="font-semibold text-slate-700">4 Types</span>
               </div>
             </div>
           </div>
 
+          <!-- Upcoming & Overdue Due Dates + Breakdown Panels -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 space-y-6">
-              <!-- Upcoming & Overdue Due Dates Tracker -->
-              <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                      <i data-lucide="calendar-clock" class="w-4 h-4"></i>
-                    </div>
-                    <div>
-                      <h2 class="text-sm font-bold text-slate-900">Upcoming &amp; Overdue Due Dates</h2>
-                      <p class="text-xs text-slate-500">Next scheduled payment dates sorted by urgency</p>
-                    </div>
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <span id="dashboard-due-summary-badge" class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 pending</span>
-                    <button onclick="switchTab('records')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
-                      <span>View All</span>
-                      <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                    </button>
-                  </div>
+            <!-- Upcoming & Overdue Due Dates -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-600"></i>
+                  <h2 class="text-sm font-bold text-slate-900">Upcoming &amp; Overdue Due Dates</h2>
                 </div>
-                <div id="dashboard-due-dates-list" class="divide-y divide-slate-100"></div>
+                <div class="flex items-center gap-2">
+                  <span id="dashboard-due-summary-badge" class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 pending</span>
+                  <button onclick="switchTab('records')" class="text-xs font-semibold text-indigo-600 hover:underline">All Records →</button>
+                </div>
               </div>
+              <div id="dashboard-due-dates-list" class="divide-y divide-slate-100"></div>
             </div>
 
+            <!-- Debt Use & Bank Breakdown -->
             <div class="space-y-6">
               <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-                <div class="flex items-center justify-between mb-4">
-                  <div class="flex items-center gap-2">
-                    <div class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                      <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i>
-                    </div>
-                    <h2 class="text-sm font-bold text-slate-900">Portfolio by Debt Use</h2>
-                  </div>
-                  <button onclick="switchTab('categories')" class="text-xs font-semibold text-indigo-600 hover:underline">Manage</button>
-                </div>
-                <div id="dashboard-category-breakdown" class="space-y-3.5"></div>
+                <h2 class="text-sm font-bold text-slate-900 mb-4">Receivables by Debt Use</h2>
+                <div id="dashboard-category-breakdown" class="space-y-3"></div>
               </div>
 
               <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
-                <div class="flex items-center justify-between mb-4">
-                  <div class="flex items-center gap-2">
-                    <div class="w-6 h-6 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
-                      <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
-                    </div>
-                    <h2 class="text-sm font-bold text-slate-900">Exposure by Bank / Issuer</h2>
-                  </div>
-                  <button onclick="switchTab('categories')" class="text-xs font-semibold text-indigo-600 hover:underline">Banks</button>
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-sm font-bold text-slate-900">Receivables by Bank / Card Issuer</h2>
+                  <i data-lucide="credit-card" class="w-4 h-4 text-sky-600"></i>
                 </div>
                 <div id="dashboard-bank-breakdown" class="space-y-3"></div>
               </div>
+            </div>
+          </div>
 
-              <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-md">
-                <div class="flex items-center justify-between mb-2">
-                  <div class="flex items-center gap-2">
-                    <span class="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400">
-                      <i data-lucide="database-backup" class="w-4 h-4"></i>
-                    </span>
-                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Data Vault &amp; Sync</span>
-                  </div>
-                  <span id="backup-record-badge" class="text-[10px] font-mono text-slate-400">0 records</span>
-                </div>
-                <h3 class="text-sm font-bold mb-1">Export &amp; Backup Data</h3>
-                <p class="text-xs text-slate-300 leading-relaxed mb-3.5">
-                  Save a backup file to transfer records between mobile and desktop or export a spreadsheet for accounting.
-                </p>
-                <div class="grid grid-cols-2 gap-2">
-                  <button type="button" onclick="exportDataAsJson()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                    <span>Backup JSON</span>
-                  </button>
-                  <button type="button" onclick="exportRecordsAsCsv()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1.5 shadow-sm">
-                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
-                    <span>Export CSV</span>
-                  </button>
-                </div>
-                <div class="mt-2 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
-                  <input type="file" id="restore-backup-input" accept=".json,application/json" class="hidden" />
-                  <button type="button" onclick="document.getElementById('restore-backup-input').click()" class="flex-1 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-slate-100 text-xs font-semibold rounded-lg transition flex items-center justify-center gap-1.5">
-                    <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-300"></i>
-                    <span>Restore Backup</span>
-                  </button>
-                  <button id="reset-demo-btn-mobile" class="px-3 py-1.5 bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-200 text-xs font-medium rounded-lg transition whitespace-nowrap shrink-0">
-                    Reset Defaults
-                  </button>
-                </div>
+          <!-- Data Backup, Export & Restore Panel -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <i data-lucide="database-backup" class="w-5 h-5"></i>
               </div>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm font-bold text-slate-900">Backup, Export &amp; Restore</h3>
+                  <span id="backup-record-badge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0 records</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Download a full JSON backup, export a CSV spreadsheet for Excel/Sheets, or restore from a saved backup file.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end shrink-0">
+              <button
+                type="button"
+                onclick="exportDataAsJson()"
+                class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5"
+              >
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Backup JSON</span>
+              </button>
+              <button
+                type="button"
+                onclick="exportRecordsAsCsv()"
+                class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/80 text-xs font-semibold rounded-xl transition flex items-center gap-1.5"
+              >
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                <span>Export CSV</span>
+              </button>
+              <label class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Restore Backup</span>
+                <input type="file" id="restore-backup-input" accept=".json,application/json" class="hidden" />
+              </label>
             </div>
           </div>
         </section>
@@ -508,52 +496,54 @@
              VIEW B: DEBT RECORDS DIRECTORY
              =============================================================== -->
         <section id="view-records" class="hidden space-y-5">
+          <!-- Search & Filter Toolbar -->
           <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
-            <div class="relative flex-1 min-w-0">
+            <div class="relative flex-1">
               <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                 <i data-lucide="search" class="w-4 h-4"></i>
               </span>
               <input
                 type="text"
                 id="records-search-input"
-                placeholder="Search debtor name, address, bank, e-wallet, or account ID..."
+                placeholder="Search debtor name, address, bank, e-wallet, or ID..."
                 class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
               />
             </div>
 
-            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <select
                 id="records-filter-category"
                 aria-label="Filter by Debt Use"
-                class="flex-1 sm:w-44 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600"
+                class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:border-indigo-600"
               >
                 <option value="ALL">All Debt Uses</option>
               </select>
 
               <select
                 id="records-filter-bank"
-                aria-label="Filter by Bank or Issuer"
-                class="flex-1 sm:w-44 px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600"
+                aria-label="Filter by Bank Issuer"
+                class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:border-indigo-600"
               >
                 <option value="ALL">All Banks / Issuers</option>
               </select>
 
               <button
-                type="button"
                 onclick="switchTab('categories')"
                 title="Manage Debt Uses & Banks"
-                class="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition shrink-0"
+                class="px-3 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition flex items-center justify-center gap-1.5"
               >
-                <i data-lucide="tags" class="w-4 h-4"></i>
+                <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+                <span class="hidden xl:inline">Manage Uses/Banks</span>
               </button>
             </div>
           </div>
 
-          <div id="records-desktop-wrapper" class="hidden md:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <!-- Desktop Data Table -->
+          <div id="records-desktop-wrapper" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <th class="py-3.5 px-4">Account / Debtor</th>
                     <th class="py-3.5 px-4">Debt Use</th>
                     <th class="py-3.5 px-4 text-right">Principal</th>
@@ -569,34 +559,33 @@
             </div>
           </div>
 
+          <!-- Mobile Card List -->
           <div id="records-mobile-cards" class="md:hidden space-y-3"></div>
 
+          <!-- Empty Search / No Records State -->
           <div id="records-empty-state" class="hidden bg-white rounded-2xl border border-slate-200/80 p-10 text-center">
             <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
               <i data-lucide="folder-open" class="w-6 h-6"></i>
             </div>
-            <h3 class="text-base font-bold text-slate-900">No debt records found</h3>
-            <p class="text-xs text-slate-500 mt-1 mb-4">Adjust your search filter or create a new borrower billing record.</p>
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              <button type="button" onclick="openAddRecordTab()" class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Add Debt Record</span>
-              </button>
-            </div>
+            <h3 class="text-sm font-bold text-slate-900">No debt records found</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Adjust your search filters or create a new borrower billing record.</p>
+            <button onclick="openAddRecordTab()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition">
+              + Add New Debt Record
+            </button>
           </div>
         </section>
 
         <!-- ===============================================================
              VIEW C: ADD / EDIT DEBT RECORD FORM
              =============================================================== -->
-        <section id="view-add-record" class="hidden">
-          <div class="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <section id="view-add-record" class="hidden max-w-3xl mx-auto">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="px-6 py-4 bg-slate-50/70 border-b border-slate-200/80 flex items-center justify-between">
               <div>
                 <h2 id="form-view-heading" class="text-base font-bold text-slate-900">Add New Debt Record</h2>
                 <p class="text-xs text-slate-500">Enter borrower details, payment duration, and optional interest terms</p>
               </div>
-              <button type="button" onclick="resetRecordForm(); switchTab('records');" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-lg hover:bg-slate-200/60 transition">
+              <button onclick="switchTab('records')" class="text-xs font-semibold text-slate-500 hover:text-slate-800">
                 Cancel
               </button>
             </div>
@@ -604,7 +593,7 @@
             <form id="debt-record-form" class="p-6 space-y-5">
               <input type="hidden" id="edit-record-id" value="" />
 
-              <!-- Borrower Name & Address -->
+              <!-- Borrower Name & Start Date -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label for="debtor-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Borrower Full Name *</label>
@@ -627,18 +616,18 @@
                 </div>
               </div>
 
+              <!-- Optional First Payment Due Date -->
               <div>
-                <label for="debt-due-date" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">First Payment Due Date (Optional — if different from Billing Date)</label>
-                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                  <input
-                    type="date"
-                    id="debt-due-date"
-                    class="w-full sm:w-60 px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
-                  />
-                  <span class="text-[11px] text-slate-500">Leave blank to automatically set Month 1 due 1 month after Billing / Purchase Date.</span>
-                </div>
+                <label for="debt-due-date" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">First Payment Due Date (Optional — if different from billing date)</label>
+                <input
+                  type="date"
+                  id="debt-due-date"
+                  class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
+                />
+                <p class="text-[11px] text-slate-500 mt-1">Leave blank to automatically set Month 1 due 1 month after Billing / Purchase Date.</p>
               </div>
 
+              <!-- Borrower Address -->
               <div>
                 <label for="debtor-address" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Borrower Complete Address *</label>
                 <input
@@ -650,12 +639,12 @@
                 />
               </div>
 
-              <!-- Debt Use & Inline Category Drawer -->
+              <!-- Debt Use & Principal Amount -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <div class="flex items-center justify-between mb-1.5">
                     <label for="debt-use-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Debt Use *</label>
-                    <button type="button" id="toggle-inline-cat-btn" class="text-xs font-semibold text-indigo-600 hover:underline flex items-center gap-1">
+                    <button type="button" id="toggle-inline-cat-btn" class="text-[11px] font-semibold text-indigo-600 hover:underline flex items-center gap-0.5">
                       <i data-lucide="plus" class="w-3 h-3"></i>
                       <span>Add Use</span>
                     </button>
@@ -666,8 +655,8 @@
                     class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
                   ></select>
 
-                  <!-- Quick Inline Add Debt Use -->
-                  <div id="inline-cat-drawer" class="hidden mt-2 p-2.5 bg-indigo-50/80 border border-indigo-200 rounded-xl flex gap-2">
+                  <!-- Inline Quick-Add Category Drawer -->
+                  <div id="inline-cat-drawer" class="hidden mt-2 p-2.5 bg-indigo-50/70 border border-indigo-200 rounded-xl flex gap-2">
                     <input
                       type="text"
                       id="inline-cat-input"
@@ -681,7 +670,7 @@
                 </div>
 
                 <div>
-                  <label for="debt-principal" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Principal Amount *</label>
+                  <label for="debt-principal" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Principal Amount (₱) *</label>
                   <input
                     type="number"
                     id="debt-principal"
@@ -694,7 +683,7 @@
                 </div>
               </div>
 
-              <!-- Conditional Bank / Card Issuer Section (Shown for Credit Card or Installment) -->
+              <!-- Conditional Credit Card / Bank Issuer Section (Shown for Credit Card or Installment) -->
               <div id="bank-issuer-section" class="hidden p-4 rounded-2xl bg-sky-50/70 border border-sky-200/90 space-y-3">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
@@ -702,8 +691,8 @@
                       <i data-lucide="credit-card" class="w-4 h-4"></i>
                     </div>
                     <div class="min-w-0">
-                      <h3 class="text-xs font-bold uppercase tracking-wider text-sky-900">Bank / Card Issuer Details</h3>
-                      <p class="text-[11px] text-sky-700">Optional card tracking for credit card or installment billing</p>
+                      <h3 class="text-xs font-bold uppercase tracking-wider text-sky-900">Card / Bank Issuer Details</h3>
+                      <p class="text-[11px] text-sky-700">Specify the bank or card used for this purchase</p>
                     </div>
                   </div>
                   <button type="button" id="toggle-inline-bank-btn" class="text-xs font-semibold text-sky-700 hover:underline flex items-center gap-1 whitespace-nowrap shrink-0">
@@ -841,7 +830,7 @@
                       <select id="debt-interest-type" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-600">
                         <option value="monthly_pct">Monthly %</option>
                         <option value="annual_pct">Annual %</option>
-                        <option value="fixed_amt">Fixed Amount</option>
+                        <option value="fixed_amt">Fixed Amount (₱)</option>
                       </select>
                     </div>
                     <div>
@@ -1070,7 +1059,7 @@
       <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 no-print">
         <div class="flex items-center gap-2">
           <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-400"></i>
-          <span class="text-xs sm:text-sm font-bold">Statement of Account (SOA) Preview</span>
+          <span class="text-xs sm:text-sm font-bold">clearLedger &bull; Statement of Account</span>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="window.print()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition flex items-center gap-1.5 shadow-sm">
@@ -1095,7 +1084,7 @@
       <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 no-print">
         <div class="flex items-center gap-2">
           <i data-lucide="file-signature" class="w-4 h-4 text-emerald-400"></i>
-          <span class="text-xs sm:text-sm font-bold">Payment Acknowledgment</span>
+          <span class="text-xs sm:text-sm font-bold">clearLedger &bull; Payment Acknowledgment</span>
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="printPaymentAcknowledgment()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition flex items-center gap-1.5 shadow-sm">
@@ -1229,8 +1218,7 @@
       USER_CLEARED: 'clearledger_user_cleared_v1',
       CATEGORIES: 'clearledger_categories_v1',
       BANKS: 'clearledger_banks_v1',
-      EWALLETS: 'clearledger_ewallets_v1',
-      CURRENCY: 'clearledger_currency_v1'
+      EWALLETS: 'clearledger_ewallets_v1'
     };
 
     const DEFAULT_CATEGORIES = ['Cash', 'E-Wallet', 'Credit Card', 'Installment Purchase'];
@@ -1243,7 +1231,6 @@
       categories: [...DEFAULT_CATEGORIES],
       banks: [...DEFAULT_BANKS],
       ewallets: [...DEFAULT_EWALLETS],
-      currency: 'PHP',
       editingCategoryIndex: null,
       editingBankIndex: null,
       editingEwalletIndex: null
@@ -1269,10 +1256,10 @@
       return `${count} ${count === 1 ? 'record' : 'records'}`;
     }
 
+    // Hardcoded Philippine Peso (₱) formatting everywhere
     function formatMoney(amount) {
-      const symbol = state.currency === 'USD' ? '$' : '₱';
       const val = Number(amount) || 0;
-      return symbol + val.toLocaleString('en-US', {
+      return '₱' + val.toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
@@ -1465,7 +1452,6 @@
         const savedCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
         const savedBanks = localStorage.getItem(STORAGE_KEYS.BANKS);
         const savedEwallets = localStorage.getItem(STORAGE_KEYS.EWALLETS);
-        const savedCurrency = localStorage.getItem(STORAGE_KEYS.CURRENCY);
 
         let parsedCats = null;
         let parsedBanks = null;
@@ -1480,7 +1466,6 @@
         }
         state.banks = Array.isArray(parsedBanks) && parsedBanks.length > 0 ? parsedBanks : [...DEFAULT_BANKS];
         state.ewallets = Array.isArray(parsedEwallets) && parsedEwallets.length > 0 ? parsedEwallets : [...DEFAULT_EWALLETS];
-        state.currency = savedCurrency || 'PHP';
 
         const rawRecords = localStorage.getItem(STORAGE_KEYS.RECORDS) || localStorage.getItem(STORAGE_KEYS.LEGACY_RECORDS);
 
@@ -1508,7 +1493,6 @@
         localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(state.categories));
         localStorage.setItem(STORAGE_KEYS.BANKS, JSON.stringify(state.banks));
         localStorage.setItem(STORAGE_KEYS.EWALLETS, JSON.stringify(state.ewallets));
-        localStorage.setItem(STORAGE_KEYS.CURRENCY, state.currency);
       } catch (err) {
         console.error('Failed to save state:', err);
         showToast('Storage warning: could not save changes locally.', 'error');
@@ -1840,16 +1824,15 @@
         }
       });
 
-      const titles = {
-        'dashboard': ['Dashboard', 'Overview of receivables, collections, and billing activity'],
-        'records': ['Debt Records', 'Manage borrower accounts, payment tracking, and Statements of Account'],
-        'add-record': [document.getElementById('edit-record-id').value ? 'Edit Debt Record' : 'Add New Record', 'Configure borrower terms, bank/e-wallet details, and optional interest'],
-        'categories': ['Debt Uses, Banks & Wallets', 'Customize debt categories, card-issuing banks, and e-wallet providers']
+      const subtitles = {
+        'dashboard': 'Overview of receivables, collections, and billing activity',
+        'records': 'Manage borrower accounts, payment tracking, and Statements of Account',
+        'add-record': 'Configure borrower terms, bank/e-wallet details, and optional interest',
+        'categories': 'Customize debt categories, card-issuing banks, and e-wallet providers'
       };
 
-      const [title, subtitle] = titles[tabName] || ['ClearLedger', ''];
-      document.getElementById('page-title').textContent = title;
-      document.getElementById('page-subtitle').textContent = subtitle;
+      document.getElementById('page-title').textContent = 'clearLedger';
+      document.getElementById('page-subtitle').textContent = subtitles[tabName] || '';
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.nav === tabName;
@@ -2701,7 +2684,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
-              <label for="custom-payment-amount" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Amount Paid</label>
+              <label for="custom-payment-amount" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Amount Paid (₱)</label>
               <input
                 type="number"
                 id="custom-payment-amount"
@@ -2807,8 +2790,8 @@
               <span class="inline-block px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold uppercase tracking-wider mb-1">
                 Not an Official Receipt
               </span>
-              <h2 class="text-base font-extrabold text-slate-900 tracking-tight">PAYMENT ACKNOWLEDGMENT</h2>
-              <p class="text-[11px] text-slate-500">Record of installment payment logged in ClearLedger</p>
+              <h2 class="text-base font-extrabold text-slate-900 tracking-tight">clearLedger &bull; PAYMENT ACKNOWLEDGMENT</h2>
+              <p class="text-[11px] text-slate-500">Record of installment payment logged in clearLedger</p>
             </div>
             <div class="text-right">
               <p class="text-xs font-mono font-bold text-indigo-700">${escapeHtml(ackNo)}</p>
@@ -2928,9 +2911,9 @@
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-4 border-b-2 border-slate-900">
             <div>
               <div class="flex items-center gap-2">
-                <div class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs">CL</div>
+                <div class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs">CAB</div>
                 <div>
-                  <h2 class="text-base font-extrabold tracking-tight text-slate-900 leading-tight">CLEARLEDGER BILLING</h2>
+                  <h2 class="text-base font-extrabold tracking-tight text-slate-900 leading-tight">clearLedger</h2>
                   <p class="text-[11px] text-slate-500">Account Receivables &amp; Installment Management</p>
                 </div>
               </div>
@@ -3021,7 +3004,7 @@
           <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between gap-2 text-xs text-slate-500">
             <p>Please settle monthly installments on or before the due date.</p>
             <div class="sm:text-right shrink-0">
-              <p class="font-semibold text-slate-700">CAB &bull; ClearLedger Authorized Billing</p>
+              <p class="font-semibold text-slate-700">CAB &bull; clearLedger Authorized Billing</p>
             </div>
           </div>
         </div>
@@ -3272,7 +3255,6 @@
     }
 
     function refreshAllUI() {
-      document.getElementById('currency-select').value = state.currency;
       renderDashboard();
       renderRecordsDirectory();
       populateFormDropdowns();
@@ -3296,10 +3278,10 @@
 
     function exportDataAsJson() {
       const payload = {
-        app: 'ClearLedger',
+        app: 'clearLedger',
         version: '2.0',
         exportedAt: new Date().toISOString(),
-        currency: state.currency,
+        currency: 'PHP',
         categories: state.categories,
         banks: state.banks,
         ewallets: state.ewallets,
@@ -3331,16 +3313,16 @@
         'E-Wallet Ref',
         'Start Date',
         'First Due Date',
-        'Principal',
+        'Principal (PHP)',
         'Interest Type',
         'Interest Value',
-        'Total Interest',
-        'Total Payable',
-        'Monthly Due',
+        'Total Interest (PHP)',
+        'Total Payable (PHP)',
+        'Monthly Due (PHP)',
         'Months Paid',
         'Total Months',
-        'Amount Paid',
-        'Remaining Balance',
+        'Amount Paid (PHP)',
+        'Remaining Balance (PHP)',
         'Overdue Installments',
         'Notes'
       ];
@@ -3418,9 +3400,6 @@
               }
               if (Array.isArray(parsed.ewallets) && parsed.ewallets.length > 0) {
                 state.ewallets = parsed.ewallets;
-              }
-              if (parsed.currency === 'PHP' || parsed.currency === 'USD') {
-                state.currency = parsed.currency;
               }
               if (state.records.length === 0) {
                 localStorage.setItem(STORAGE_KEYS.USER_CLEARED, 'true');
@@ -3520,13 +3499,6 @@
             switchTab(target);
           }
         });
-      });
-
-      document.getElementById('currency-select').addEventListener('change', (e) => {
-        state.currency = e.target.value;
-        saveState();
-        refreshAllUI();
-        updateLivePreview();
       });
 
       document.getElementById('records-search-input').addEventListener('input', renderRecordsDirectory);
