@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="clearLedger" />
   <title>clearLedger</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -424,6 +428,19 @@
           >
             <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i>
             <span>New Debt</span>
+          </button>
+
+          <!-- Install / Mobile Shortcut Button -->
+          <button
+            type="button"
+            id="install-shortcut-btn"
+            onclick="openInstallShortcutGuide()"
+            title="Install App or Add Mobile Home Screen Shortcut"
+            aria-label="Install App or Create Mobile Shortcut"
+            class="px-2.5 py-1.5 sm:px-3 sm:py-2 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/80 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          >
+            <i data-lucide="smartphone" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="hidden md:inline">Install / Shortcut</span>
           </button>
 
           <!-- Settings Logo Between New Debt and Exit Button -->
@@ -1352,6 +1369,81 @@
   </div>
 
   <!-- =====================================================================
+       5C. INSTALL APP & MOBILE HOME SCREEN SHORTCUT GUIDE MODAL
+       ===================================================================== -->
+  <div id="install-shortcut-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i>
+          <h3 class="text-sm font-bold">Install &amp; Create Mobile Shortcut</h3>
+        </div>
+        <button type="button" onclick="closeInstallShortcutGuide()" class="p-1.5 text-slate-300 hover:text-white rounded-lg hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-6 max-h-[82vh] overflow-y-auto space-y-5 text-xs">
+        <div id="native-install-banner" class="hidden p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-indigo-950 text-sm">Direct App Install Ready</p>
+            <p class="text-indigo-700 mt-0.5">Install clearLedger onto this device for full-screen app access.</p>
+          </div>
+          <button
+            type="button"
+            id="trigger-native-install-btn"
+            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm transition shrink-0"
+          >
+            Install Now
+          </button>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <div class="flex items-center gap-2 font-bold text-slate-900">
+            <i data-lucide="wifi-off" class="w-4 h-4 text-emerald-600"></i>
+            <span>How Offline Storage Works</span>
+          </div>
+          <p class="text-slate-600 leading-relaxed">
+            Your vault login, debt records, payment logs, categories, banks, and e-wallets are saved locally in <strong>localStorage</strong> on your phone. Host this file over <strong>HTTPS</strong> (or open via a local server) with a Web App Manifest &amp; Service Worker for offline asset caching.
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-xl border border-slate-200 space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[10px] uppercase">Android (Chrome)</span>
+            <p class="font-bold text-slate-900">Add to Home screen / Install</p>
+            <p class="text-slate-600 leading-relaxed">1. Tap the <strong>⋮ menu</strong> (top right).<br/>2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br/>3. Confirm to place the <strong>clearLedger</strong> shortcut on your home screen.</p>
+          </div>
+
+          <div class="p-3.5 rounded-xl border border-slate-200 space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-bold text-[10px] uppercase">iPhone / iPad (Safari)</span>
+            <p class="font-bold text-slate-900">Add Shortcut to Home Screen</p>
+            <p class="text-slate-600 leading-relaxed">1. Tap the <strong>Share</strong> icon (square with upward arrow) at the bottom of Safari.<br/>2. Scroll down and tap <strong>Add to Home Screen</strong>.<br/>3. Name it <strong>clearLedger</strong> and tap <strong>Add</strong>.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            onclick="downloadWebManifest()"
+            class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl transition flex items-center gap-1.5"
+          >
+            <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
+            <span>Download manifest.json</span>
+          </button>
+          <button
+            type="button"
+            onclick="closeInstallShortcutGuide()"
+            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
        6. APPLICATION LOGIC & STATE MANAGEMENT
        ===================================================================== -->
   <script>
@@ -1393,6 +1485,120 @@
     const LOCKOUT_DURATION_MS = 60 * 1000;
 
     let idleTimerId = null;
+    let deferredInstallPrompt = null;
+
+    function registerOfflineManifestAndWorker() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#4f46e5"/><text x="96" y="114" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-size="60" font-weight="800">CAB</text></svg>`;
+        const iconDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
+
+        const manifestObj = {
+          name: 'clearLedger Billing Portal',
+          short_name: 'clearLedger',
+          description: 'CAB Debt & Installment Billing Portal',
+          start_url: './',
+          scope: './',
+          display: 'standalone',
+          background_color: '#f8fafc',
+          theme_color: '#4f46e5',
+          icons: [
+            {
+              src: iconDataUrl,
+              sizes: '192x192 512x512',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        let linkEl = document.querySelector('link[rel="manifest"]');
+        if (!linkEl) {
+          linkEl = document.createElement('link');
+          linkEl.rel = 'manifest';
+          document.head.appendChild(linkEl);
+        }
+        linkEl.href = manifestUrl;
+
+        const isSecureContext = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if ('serviceWorker' in navigator && isSecureContext && location.protocol !== 'file:') {
+          const swCode = `
+            const CACHE_NAME = 'clearledger-offline-v1';
+            self.addEventListener('install', (event) => {
+              event.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
+              );
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(
+                caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+              );
+              self.clients.claim();
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                caches.match(event.request).then((cached) => {
+                  const networkFetch = fetch(event.request).then((res) => {
+                    if (res && res.status === 200 && res.type === 'basic') {
+                      const copy = res.clone();
+                      caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+                    }
+                    return res;
+                  }).catch(() => cached);
+                  return cached || networkFetch;
+                })
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (err) {
+        console.warn('Offline PWA setup skipped:', err);
+      }
+    }
+
+    function openInstallShortcutGuide() {
+      const modal = document.getElementById('install-shortcut-modal');
+      const nativeBanner = document.getElementById('native-install-banner');
+      if (nativeBanner) {
+        if (deferredInstallPrompt) nativeBanner.classList.remove('hidden');
+        else nativeBanner.classList.add('hidden');
+      }
+      if (modal) {
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    function closeInstallShortcutGuide() {
+      const modal = document.getElementById('install-shortcut-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function downloadWebManifest() {
+      const manifestData = {
+        name: 'clearLedger Billing Portal',
+        short_name: 'clearLedger',
+        start_url: './index.html',
+        display: 'standalone',
+        background_color: '#f8fafc',
+        theme_color: '#4f46e5'
+      };
+      triggerFileDownload(JSON.stringify(manifestData, null, 2), 'manifest.json', 'application/manifest+json');
+      showToast('Downloaded manifest.json for standalone hosting.');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const nativeBanner = document.getElementById('native-install-banner');
+      if (nativeBanner) nativeBanner.classList.remove('hidden');
+    });
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -4053,8 +4259,24 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      registerOfflineManifestAndWorker();
       loadState();
       setupIdleWatcher();
+
+      const nativeInstallBtn = document.getElementById('trigger-native-install-btn');
+      if (nativeInstallBtn) {
+        nativeInstallBtn.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          document.getElementById('native-install-banner')?.classList.add('hidden');
+          if (choice && choice.outcome === 'accepted') {
+            closeInstallShortcutGuide();
+            showToast('clearLedger installed to your device!');
+          }
+        });
+      }
 
       document.getElementById('setup-vault-form').addEventListener('submit', handleVaultSetupSubmit);
 
