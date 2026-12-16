@@ -141,7 +141,7 @@
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none no-print"></div>
 
   <!-- =====================================================================
-       1. SECURE GATEKEEPER LOGIN VIEW
+       1. SECURE GATEKEEPER LOGIN & FIRST-TIME VAULT SETUP VIEW
        ===================================================================== -->
   <section id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 no-print">
     <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-slate-200/70 overflow-hidden">
@@ -157,93 +157,178 @@
           </div>
         </div>
 
-        <div class="mb-6">
-          <h2 class="text-lg font-semibold text-slate-900">Sign in to Workspace</h2>
-          <p class="text-xs text-slate-500 mt-1">Encrypted local vault (PBKDF2-SHA256) with automatic idle session lock.</p>
+        <!-- FIRST-TIME VAULT SETUP PANEL (Shown when no vault credentials exist yet) -->
+        <div id="first-time-setup-panel" class="hidden">
+          <div class="mb-5">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-2">
+              <i data-lucide="sparkles" class="w-3 h-3"></i>
+              <span>First-Time Setup</span>
+            </span>
+            <h2 class="text-lg font-semibold text-slate-900">Create Your Vault Credentials</h2>
+            <p class="text-xs text-slate-500 mt-1">Set your private username and password (min. 8 characters) to encrypt and protect your billing workspace.</p>
+          </div>
+
+          <form id="setup-vault-form" class="space-y-4">
+            <div>
+              <label for="setup-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Create Username *</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i data-lucide="user-plus" class="w-4 h-4"></i>
+                </span>
+                <input
+                  type="text"
+                  id="setup-username"
+                  required
+                  minlength="3"
+                  autocomplete="username"
+                  placeholder="Choose a username (min. 3 chars)"
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="setup-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Create Password *</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i data-lucide="lock" class="w-4 h-4"></i>
+                </span>
+                <input
+                  type="password"
+                  id="setup-password"
+                  required
+                  minlength="8"
+                  autocomplete="new-password"
+                  placeholder="At least 8 characters"
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="setup-confirm-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Confirm Password *</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                </span>
+                <input
+                  type="password"
+                  id="setup-confirm-password"
+                  required
+                  minlength="8"
+                  autocomplete="new-password"
+                  placeholder="Re-enter password"
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
+                />
+              </div>
+            </div>
+
+            <div id="setup-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+              <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+              <span id="setup-error-text">Please check your inputs.</span>
+            </div>
+
+            <button
+              type="submit"
+              id="setup-submit-btn"
+              class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2"
+            >
+              <span>Initialize Vault &amp; Enter</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </form>
         </div>
 
-        <!-- Login Form -->
-        <form id="login-form" class="space-y-4">
-          <div>
-            <label for="login-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Username</label>
-            <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
-                <i data-lucide="user" class="w-4 h-4"></i>
-              </span>
-              <input
-                type="text"
-                id="login-username"
-                required
-                autocomplete="username"
-                placeholder="Enter username"
-                class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
-              />
-            </div>
+        <!-- SIGN-IN PANEL (Shown once vault credentials exist) -->
+        <div id="signin-panel">
+          <div class="mb-6">
+            <h2 class="text-lg font-semibold text-slate-900">Sign in to Workspace</h2>
+            <p class="text-xs text-slate-500 mt-1">Encrypted local vault (PBKDF2-SHA256) with automatic idle session lock.</p>
           </div>
 
-          <div>
-            <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
-            <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
-                <i data-lucide="lock" class="w-4 h-4"></i>
-              </span>
-              <input
-                type="password"
-                id="login-password"
-                required
-                autocomplete="current-password"
-                placeholder="Enter password"
-                class="w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
-              />
+          <!-- Login Form -->
+          <form id="login-form" class="space-y-4">
+            <div>
+              <label for="login-username" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Username</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i data-lucide="user" class="w-4 h-4"></i>
+                </span>
+                <input
+                  type="text"
+                  id="login-username"
+                  required
+                  autocomplete="username"
+                  placeholder="Enter your username"
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                  <i data-lucide="lock" class="w-4 h-4"></i>
+                </span>
+                <input
+                  type="password"
+                  id="login-password"
+                  required
+                  autocomplete="current-password"
+                  placeholder="Enter your password"
+                  class="w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition"
+                />
+                <button
+                  type="button"
+                  id="toggle-password-btn"
+                  aria-label="Toggle Password Visibility"
+                  class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600"
+                >
+                  <i data-lucide="eye" id="toggle-password-icon" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="remember-session" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                <span class="text-xs text-slate-600">Keep session active (12h max)</span>
+              </label>
               <button
                 type="button"
-                id="toggle-password-btn"
-                aria-label="Toggle Password Visibility"
-                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600"
+                id="open-change-cred-from-login-btn"
+                class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 hover:underline"
               >
-                <i data-lucide="eye" id="toggle-password-icon" class="w-4 h-4"></i>
+                Change Password
               </button>
             </div>
-          </div>
 
-          <div class="flex items-center justify-between pt-1">
-            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-              <input type="checkbox" id="remember-session" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span class="text-xs text-slate-600">Keep session active (12h max)</span>
-            </label>
+            <!-- Inline Login Error Box -->
+            <div id="login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+              <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+              <span id="login-error-text">Invalid credentials.</span>
+            </div>
+
             <button
-              type="button"
-              id="open-change-cred-from-login-btn"
-              class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 hover:underline"
+              type="submit"
+              id="login-submit-btn"
+              class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2"
             >
-              Change Password
+              <span>Unlock Billing Dashboard</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
-          </div>
-
-          <!-- Inline Login Error Box -->
-          <div id="login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
-            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
-            <span id="login-error-text">Invalid credentials.</span>
-          </div>
-
-          <button
-            type="submit"
-            id="login-submit-btn"
-            class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm rounded-xl shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2"
-          >
-            <span>Unlock Billing Dashboard</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
-        </form>
+          </form>
+        </div>
       </div>
 
       <!-- Security Notice Footer -->
       <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-slate-500">
         <span class="flex items-center gap-1.5">
           <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
-          <span>Default: <strong class="font-mono text-slate-700">admin</strong> / <strong class="font-mono text-slate-700">admin123</strong></span>
+          <span>Private Encrypted Browser Vault</span>
         </span>
-        <span class="font-mono text-indigo-600 font-semibold">PBKDF2</span>
+        <span class="font-mono text-indigo-600 font-semibold">PBKDF2-SHA256</span>
       </div>
     </div>
   </section>
@@ -358,6 +443,30 @@
              VIEW A: ANALYTICAL DASHBOARD
              =============================================================== -->
         <section id="view-dashboard" class="space-y-6">
+          <!-- Backup Reminder Banner -->
+          <div id="backup-reminder-banner" class="rounded-2xl border px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition bg-amber-50/90 border-amber-200/90">
+            <div class="flex items-start sm:items-center gap-3 min-w-0">
+              <div id="backup-banner-icon-wrap" class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                <i data-lucide="shield-alert" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="backup-banner-title" class="text-xs font-bold text-amber-950">Backup Recommended</span>
+                  <span id="backup-changes-pill" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">0 unsaved changes</span>
+                </div>
+                <p id="backup-banner-subtitle" class="text-xs text-amber-800 mt-0.5">No JSON backup exported yet. Export a local copy to safeguard your records.</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="exportDataAsJson()"
+              class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+            >
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export JSON Backup</span>
+            </button>
+          </div>
+
           <!-- KPI Metrics Grid -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
@@ -421,14 +530,17 @@
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Upcoming & Overdue Due Dates -->
             <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-              <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
+              <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2 flex-wrap">
                   <i data-lucide="calendar-clock" class="w-4 h-4 text-amber-600"></i>
                   <h2 class="text-sm font-bold text-slate-900">Upcoming &amp; Overdue Due Dates</h2>
+                  <span id="dashboard-due-summary-badge" class="text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">0 pending</span>
                 </div>
-                <div class="flex items-center gap-2">
-                  <span id="dashboard-due-summary-badge" class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 pending</span>
-                  <button onclick="switchTab('records')" class="text-xs font-semibold text-indigo-600 hover:underline">All Records →</button>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button type="button" data-due-filter="ALL" class="due-filter-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white transition">All Scheduled</button>
+                  <button type="button" data-due-filter="SOON" class="due-filter-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Due Soon (7d)</button>
+                  <button type="button" data-due-filter="OVERDUE" class="due-filter-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Overdue Only</button>
+                  <button onclick="switchTab('records')" class="ml-1 text-xs font-semibold text-indigo-600 hover:underline">All →</button>
                 </div>
               </div>
               <div id="dashboard-due-dates-list" class="divide-y divide-slate-100"></div>
@@ -495,7 +607,27 @@
         <!-- ===============================================================
              VIEW B: DEBT RECORDS DIRECTORY
              =============================================================== -->
-        <section id="view-records" class="hidden space-y-5">
+        <section id="view-records" class="hidden space-y-4">
+          <!-- Status Filter Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <button type="button" data-status-filter="ALL" class="status-filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+              <span>All</span>
+              <span id="status-count-all" class="font-mono text-[11px] px-1.5 py-0.2 rounded-full bg-white/20">0</span>
+            </button>
+            <button type="button" data-status-filter="ACTIVE" class="status-filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+              <span>Active / Unpaid</span>
+              <span id="status-count-active" class="font-mono text-[11px] px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-700">0</span>
+            </button>
+            <button type="button" data-status-filter="OVERDUE" class="status-filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-rose-50 transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+              <span>Overdue</span>
+              <span id="status-count-overdue" class="font-mono text-[11px] px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-700">0</span>
+            </button>
+            <button type="button" data-status-filter="SETTLED" class="status-filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-emerald-50 transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+              <span>Settled</span>
+              <span id="status-count-settled" class="font-mono text-[11px] px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-700">0</span>
+            </button>
+          </div>
+
           <!-- Search & Filter Toolbar -->
           <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
             <div class="relative flex-1">
@@ -1040,10 +1172,16 @@
       <div id="modal-view-body" class="p-6 max-h-[75vh] overflow-y-auto space-y-5"></div>
 
       <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-        <button id="modal-view-soa-btn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
-          <i data-lucide="file-text" class="w-4 h-4"></i>
-          <span>Generate Statement of Account</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="modal-view-soa-btn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
+            <i data-lucide="file-text" class="w-4 h-4"></i>
+            <span>Generate Statement of Account</span>
+          </button>
+          <button id="modal-view-copy-btn" class="px-3.5 py-2 bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200/80 text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copy Reminder</span>
+          </button>
+        </div>
         <button onclick="closeViewModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold rounded-xl transition">
           Close
         </button>
@@ -1062,6 +1200,10 @@
           <span class="text-xs sm:text-sm font-bold">clearLedger &bull; Statement of Account</span>
         </div>
         <div class="flex items-center gap-2">
+          <button id="soa-copy-reminder-btn" type="button" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-lg transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copy Reminder</span>
+          </button>
           <button onclick="window.print()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition flex items-center gap-1.5 shadow-sm">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
             <span>Print / Save PDF</span>
@@ -1218,7 +1360,9 @@
       USER_CLEARED: 'clearledger_user_cleared_v1',
       CATEGORIES: 'clearledger_categories_v1',
       BANKS: 'clearledger_banks_v1',
-      EWALLETS: 'clearledger_ewallets_v1'
+      EWALLETS: 'clearledger_ewallets_v1',
+      LAST_BACKUP: 'clearledger_last_backup_v1',
+      CHANGES_SINCE_BACKUP: 'clearledger_changes_since_backup_v1'
     };
 
     const DEFAULT_CATEGORIES = ['Cash', 'E-Wallet', 'Credit Card', 'Installment Purchase'];
@@ -1231,9 +1375,12 @@
       categories: [...DEFAULT_CATEGORIES],
       banks: [...DEFAULT_BANKS],
       ewallets: [...DEFAULT_EWALLETS],
+      statusFilter: 'ALL',
+      dashboardDueFilter: 'ALL',
       editingCategoryIndex: null,
       editingBankIndex: null,
-      editingEwalletIndex: null
+      editingEwalletIndex: null,
+      editingPaymentLogId: null
     };
 
     const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000;
@@ -1406,24 +1553,27 @@
           totalInterest = principal * (val / 100) * months;
         } else if (rec.interestType === 'annual_pct') {
           totalInterest = principal * (val / 100) * (months / 12);
-        } else {
+        } else if (rec.interestType === 'fixed_amt') {
           totalInterest = val;
         }
       }
 
       const totalPayable = principal + totalInterest;
       const monthlyDue = totalPayable / months;
-      const paidMonths = Array.isArray(rec.paidMonths) ? rec.paidMonths : [];
-      const paidCount = paidMonths.filter(m => m >= 1 && m <= months).length;
-      const paymentLog = Array.isArray(rec.paymentLog) ? rec.paymentLog : [];
 
-      const loggedSum = paymentLog.reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0);
-      const basePaidFromMonths = paidCount * monthlyDue;
-      const amountPaid = Math.min(totalPayable, Math.max(basePaidFromMonths, loggedSum));
+      const paidMonths = Array.isArray(rec.paidMonths)
+        ? rec.paidMonths.filter(m => m >= 1 && m <= months)
+        : [];
+      const paidCount = paidMonths.length;
+      const loggedPaidTotal = Array.isArray(rec.paymentLog)
+        ? rec.paymentLog.reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0)
+        : 0;
+      const schedulePaidTotal = paidCount * monthlyDue;
+      const amountPaid = Math.min(totalPayable, Math.max(loggedPaidTotal, schedulePaidTotal));
       const remainingBalance = Math.max(0, totalPayable - amountPaid);
       const effectivePaidMonths = monthlyDue > 0
         ? Math.min(months, Math.floor((amountPaid + 0.005) / monthlyDue))
-        : paidCount;
+        : 0;
 
       let overdueCount = 0;
       for (let mIdx = 1; mIdx <= months; mIdx++) {
@@ -1449,37 +1599,27 @@
 
     function loadState() {
       try {
-        const savedCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
-        const savedBanks = localStorage.getItem(STORAGE_KEYS.BANKS);
-        const savedEwallets = localStorage.getItem(STORAGE_KEYS.EWALLETS);
-
-        let parsedCats = null;
-        let parsedBanks = null;
-        let parsedEwallets = null;
-        try { parsedCats = savedCats ? JSON.parse(savedCats) : null; } catch (_) { parsedCats = null; }
-        try { parsedBanks = savedBanks ? JSON.parse(savedBanks) : null; } catch (_) { parsedBanks = null; }
-        try { parsedEwallets = savedEwallets ? JSON.parse(savedEwallets) : null; } catch (_) { parsedEwallets = null; }
-
-        state.categories = Array.isArray(parsedCats) && parsedCats.length > 0 ? parsedCats : [...DEFAULT_CATEGORIES];
-        if (!state.categories.some(c => c.toLowerCase().includes('e-wallet') || c.toLowerCase().includes('ewallet'))) {
-          state.categories.splice(1, 0, 'E-Wallet');
+        const savedCats = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORIES) || 'null');
+        if (Array.isArray(savedCats) && savedCats.length > 0) {
+          state.categories = savedCats;
         }
-        state.banks = Array.isArray(parsedBanks) && parsedBanks.length > 0 ? parsedBanks : [...DEFAULT_BANKS];
-        state.ewallets = Array.isArray(parsedEwallets) && parsedEwallets.length > 0 ? parsedEwallets : [...DEFAULT_EWALLETS];
+
+        const savedBanks = JSON.parse(localStorage.getItem(STORAGE_KEYS.BANKS) || 'null');
+        if (Array.isArray(savedBanks) && savedBanks.length > 0) {
+          state.banks = savedBanks;
+        }
+
+        const savedEwallets = JSON.parse(localStorage.getItem(STORAGE_KEYS.EWALLETS) || 'null');
+        if (Array.isArray(savedEwallets) && savedEwallets.length > 0) {
+          state.ewallets = savedEwallets;
+        }
 
         const rawRecords = localStorage.getItem(STORAGE_KEYS.RECORDS) || localStorage.getItem(STORAGE_KEYS.LEGACY_RECORDS);
-
-        if (rawRecords !== null) {
-          let parsedRecords = null;
-          try { parsedRecords = JSON.parse(rawRecords); } catch (_) { parsedRecords = null; }
-          if (Array.isArray(parsedRecords)) {
-            state.records = parsedRecords.map((r, i) => normalizeRecord(r, i));
-          } else {
-            state.records = [];
+        if (rawRecords) {
+          const parsed = JSON.parse(rawRecords);
+          if (Array.isArray(parsed)) {
+            state.records = parsed.map((r, i) => normalizeRecord(r, i));
           }
-        } else {
-          state.records = [];
-          saveState();
         }
       } catch (err) {
         console.error('Failed to load state:', err);
@@ -1487,15 +1627,30 @@
       }
     }
 
-    function saveState() {
+    function saveState(trackBackupChange = true) {
       try {
         localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(state.records));
         localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(state.categories));
         localStorage.setItem(STORAGE_KEYS.BANKS, JSON.stringify(state.banks));
         localStorage.setItem(STORAGE_KEYS.EWALLETS, JSON.stringify(state.ewallets));
+        if (trackBackupChange) {
+          const prevChanges = parseInt(localStorage.getItem(STORAGE_KEYS.CHANGES_SINCE_BACKUP) || '0', 10) || 0;
+          localStorage.setItem(STORAGE_KEYS.CHANGES_SINCE_BACKUP, String(prevChanges + 1));
+        }
       } catch (err) {
         console.error('Failed to save state:', err);
         showToast('Storage warning: could not save changes locally.', 'error');
+      }
+    }
+
+    function hasConfiguredVault() {
+      const existingRaw = localStorage.getItem(STORAGE_KEYS.AUTH_VAULT);
+      if (!existingRaw) return false;
+      try {
+        const parsed = JSON.parse(existingRaw);
+        return Boolean(parsed && parsed.username && parsed.saltHex && parsed.hashHex);
+      } catch (_) {
+        return false;
       }
     }
 
@@ -1513,6 +1668,7 @@
       }
 
       const isValidSession = Boolean(
+        hasConfiguredVault() &&
         sessionObj &&
         sessionObj.active === true &&
         typeof sessionObj.expiresAt === 'number' &&
@@ -1559,28 +1715,30 @@
       return bytesToHex(derivedBits);
     }
 
-    async function ensureAuthVaultInitialized() {
+    function getAuthVault() {
       const existingRaw = localStorage.getItem(STORAGE_KEYS.AUTH_VAULT);
-      if (existingRaw) {
-        try {
-          const parsed = JSON.parse(existingRaw);
-          if (parsed && parsed.username && parsed.saltHex && parsed.hashHex) {
-            return parsed;
-          }
-        } catch (_) {
-          // Re-initialize corrupted vault record below
+      if (!existingRaw) return null;
+      try {
+        const parsed = JSON.parse(existingRaw);
+        if (parsed && parsed.username && parsed.saltHex && parsed.hashHex) {
+          return parsed;
         }
+      } catch (_) {
+        return null;
       }
+      return null;
+    }
 
+    async function createVaultCredentials(username, password) {
       const saltBytes = new Uint8Array(16);
       crypto.getRandomValues(saltBytes);
       const saltHex = bytesToHex(saltBytes);
       const iterations = 150000;
-      const hashHex = await derivePasswordHash('admin123', saltHex, iterations);
+      const hashHex = await derivePasswordHash(password, saltHex, iterations);
 
       const vault = {
-        username: 'admin',
-        displayName: 'CAB',
+        username: username.trim(),
+        displayName: username.trim(),
         saltHex,
         iterations,
         hashHex,
@@ -1633,18 +1791,22 @@
       }
       document.getElementById('login-view').classList.remove('hidden');
       document.getElementById('app-shell').classList.add('hidden');
+
+      const setupPanel = document.getElementById('first-time-setup-panel');
+      const signinPanel = document.getElementById('signin-panel');
+      if (hasConfiguredVault()) {
+        setupPanel.classList.add('hidden');
+        signinPanel.classList.remove('hidden');
+      } else {
+        setupPanel.classList.remove('hidden');
+        signinPanel.classList.add('hidden');
+      }
       lucide.createIcons();
     }
 
     function showAppShell() {
-      const vaultRaw = localStorage.getItem(STORAGE_KEYS.AUTH_VAULT);
-      let displayName = 'CAB';
-      if (vaultRaw) {
-        try {
-          const v = JSON.parse(vaultRaw);
-          if (v && v.displayName) displayName = v.displayName;
-        } catch (_) {}
-      }
+      const vault = getAuthVault();
+      const displayName = (vault && (vault.displayName || vault.username)) || 'CAB';
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       document.getElementById('login-error').classList.add('hidden');
@@ -1652,6 +1814,58 @@
       refreshAllUI();
       resetIdleTimer();
       lucide.createIcons();
+    }
+
+    async function handleVaultSetupSubmit(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('setup-error');
+      const errText = document.getElementById('setup-error-text');
+      const submitBtn = document.getElementById('setup-submit-btn');
+
+      const username = document.getElementById('setup-username').value.trim();
+      const password = document.getElementById('setup-password').value;
+      const confirm = document.getElementById('setup-confirm-password').value;
+
+      errBox.classList.add('hidden');
+
+      if (username.length < 3) {
+        errText.textContent = 'Username must be at least 3 characters.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (password.length < 8) {
+        errText.textContent = 'Password must be at least 8 characters long.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (password !== confirm) {
+        errText.textContent = 'Passwords do not match.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      try {
+        const vault = await createVaultCredentials(username, password);
+        const now = Date.now();
+        const sessionPayload = {
+          active: true,
+          user: vault.username,
+          issuedAt: now,
+          expiresAt: now + SESSION_MAX_AGE_MS
+        };
+        sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(sessionPayload));
+        document.getElementById('setup-password').value = '';
+        document.getElementById('setup-confirm-password').value = '';
+        showAppShell();
+        showToast(`Vault initialized for ${vault.username}!`);
+      } catch (err) {
+        console.error('Vault setup failed:', err);
+        errText.textContent = 'Unable to create vault credentials in this browser.';
+        errBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+      }
     }
 
     async function handleLogin(username, password, remember) {
@@ -1677,12 +1891,17 @@
         return;
       }
 
+      const vault = getAuthVault();
+      if (!vault) {
+        showLoginView();
+        return;
+      }
+
       submitBtn.disabled = true;
       try {
-        const vault = await ensureAuthVaultInitialized();
         const candidateHash = await derivePasswordHash(p, vault.saltHex, vault.iterations || 150000);
-        const expectedUser = String(vault.username || 'admin').trim().toLowerCase();
-        const userMatches = u === expectedUser || (expectedUser === 'admin' && u === 'cab');
+        const expectedUser = String(vault.username).trim().toLowerCase();
+        const userMatches = u === expectedUser;
         const passMatches = candidateHash === vault.hashHex;
 
         if (userMatches && passMatches) {
@@ -1733,8 +1952,12 @@
     }
 
     async function openSecurityModal(fromLoginScreen = false) {
-      const vault = await ensureAuthVaultInitialized();
-      document.getElementById('sec-username').value = vault.username || 'admin';
+      const vault = getAuthVault();
+      if (!vault) {
+        showLoginView();
+        return;
+      }
+      document.getElementById('sec-username').value = vault.username;
       document.getElementById('sec-current-password').value = '';
       document.getElementById('sec-new-password').value = '';
       document.getElementById('sec-confirm-password').value = '';
@@ -1779,7 +2002,8 @@
       }
 
       try {
-        const vault = await ensureAuthVaultInitialized();
+        const vault = getAuthVault();
+        if (!vault) return;
         const currentHash = await derivePasswordHash(currentPwd, vault.saltHex, vault.iterations || 150000);
         if (currentHash !== vault.hashHex) {
           errEl.textContent = 'Current password is incorrect.';
@@ -1795,7 +2019,7 @@
 
         const updatedVault = {
           username: newUsername,
-          displayName: vault.displayName || 'CAB',
+          displayName: newUsername,
           saltHex,
           iterations,
           hashHex,
@@ -1919,9 +2143,113 @@
     }
 
     // =====================================================================
+    // COPYABLE COLLECTION REMINDER & BACKUP REMINDER HELPERS
+    // =====================================================================
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      let success = false;
+      try {
+        success = document.execCommand('copy');
+      } catch (_) {
+        success = false;
+      }
+      document.body.removeChild(textarea);
+      return success;
+    }
+
+    function copyBorrowerReminder(recordId) {
+      const rawRec = state.records.find(r => r.id === recordId);
+      if (!rawRec) return;
+      const rec = normalizeRecord(rawRec);
+      const m = calculateLoanMetrics(rec);
+      const nextDue = getNextDueInfo(rec, m);
+      const coveredCount = Math.max(m.paidCount, m.effectivePaidMonths);
+
+      const channelDetails = rec.bankIssuer
+        ? ` (${rec.bankIssuer}${rec.cardLast4 ? ' ••' + rec.cardLast4 : ''})`
+        : rec.ewalletProvider
+          ? ` (${rec.ewalletProvider})`
+          : '';
+
+      const dueLine = nextDue.hasNextDue
+        ? `• Next Due Date: ${nextDue.dueDateStr} (${nextDue.label})`
+        : `• Status: Fully Settled`;
+
+      const summaryLines = [
+        `clearLedger — Payment Summary`,
+        `Borrower: ${rec.name}`,
+        `Account ID: ${rec.id} | ${rec.debtUse}${channelDetails}`,
+        rec.notes ? `Item / Ref: ${rec.notes}` : null,
+        `• Progress: ${coveredCount}/${m.months} Months Paid`,
+        `• Monthly Due: ${formatMoney(m.monthlyDue)}`,
+        dueLine,
+        `• Amount Paid: ${formatMoney(m.amountPaid)}`,
+        `• Remaining Balance: ${formatMoney(m.remainingBalance)}`
+      ].filter(Boolean).join('\n');
+
+      if (copyTextToClipboard(summaryLines)) {
+        showToast(`Reminder copied for ${rec.name}!`);
+      } else {
+        showToast('Could not copy reminder text.', 'error');
+      }
+    }
+
+    function renderBackupReminderBanner() {
+      const banner = document.getElementById('backup-reminder-banner');
+      const iconWrap = document.getElementById('backup-banner-icon-wrap');
+      const titleEl = document.getElementById('backup-banner-title');
+      const pillEl = document.getElementById('backup-changes-pill');
+      const subEl = document.getElementById('backup-banner-subtitle');
+      if (!banner) return;
+
+      const lastBackupIso = localStorage.getItem(STORAGE_KEYS.LAST_BACKUP);
+      const unsavedChanges = parseInt(localStorage.getItem(STORAGE_KEYS.CHANGES_SINCE_BACKUP) || '0', 10) || 0;
+
+      let daysSinceBackup = null;
+      let formattedLastBackup = 'No JSON backup exported yet.';
+      if (lastBackupIso) {
+        const dt = new Date(lastBackupIso);
+        if (!Number.isNaN(dt.getTime())) {
+          daysSinceBackup = Math.floor((Date.now() - dt.getTime()) / (1000 * 60 * 60 * 24));
+          formattedLastBackup = `Last backup: ${dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} at ${dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+        }
+      }
+
+      const needsAttention = !lastBackupIso || unsavedChanges > 0 || (daysSinceBackup !== null && daysSinceBackup >= 7);
+
+      if (needsAttention) {
+        banner.className = 'rounded-2xl border px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition bg-amber-50/90 border-amber-200/90';
+        iconWrap.className = 'w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0';
+        titleEl.className = 'text-xs font-bold text-amber-950';
+        titleEl.textContent = !lastBackupIso ? 'Backup Recommended' : 'Unsaved Changes Since Last Backup';
+        pillEl.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900';
+        pillEl.textContent = `${unsavedChanges} change${unsavedChanges === 1 ? '' : 's'}`;
+        subEl.className = 'text-xs text-amber-800 mt-0.5';
+        subEl.textContent = formattedLastBackup;
+      } else {
+        banner.className = 'rounded-2xl border px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition bg-emerald-50/80 border-emerald-200/90';
+        iconWrap.className = 'w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0';
+        titleEl.className = 'text-xs font-bold text-emerald-950';
+        titleEl.textContent = 'Workspace Backup Up to Date';
+        pillEl.className = 'text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900';
+        pillEl.textContent = '0 unsaved changes';
+        subEl.className = 'text-xs text-emerald-800 mt-0.5';
+        subEl.textContent = formattedLastBackup;
+      }
+    }
+
+    // =====================================================================
     // RENDER DASHBOARD
     // =====================================================================
     function renderDashboard() {
+      renderBackupReminderBanner();
+
       let totalReceivables = 0;
       let remainingBalance = 0;
       let monthlyCollectibles = 0;
@@ -1968,6 +2296,13 @@
       const backupBadge = document.getElementById('backup-record-badge');
       if (backupBadge) backupBadge.textContent = formatRecordLabel(state.records.length);
 
+      document.querySelectorAll('.due-filter-pill').forEach(btn => {
+        const active = btn.dataset.dueFilter === state.dashboardDueFilter;
+        btn.className = active
+          ? 'due-filter-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white transition'
+          : 'due-filter-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      });
+
       const dueListEl = document.getElementById('dashboard-due-dates-list');
       const dueSummaryBadge = document.getElementById('dashboard-due-summary-badge');
       dueItems.sort((a, b) => a.nextDue.dueDateObj - b.nextDue.dueDateObj);
@@ -1976,21 +2311,32 @@
       if (dueSummaryBadge) {
         if (dueItems.length === 0) {
           dueSummaryBadge.textContent = '0 pending';
-          dueSummaryBadge.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+          dueSummaryBadge.className = 'text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
         } else if (overdueAccountsCount > 0) {
           dueSummaryBadge.textContent = `${overdueAccountsCount} overdue • ${dueItems.length} scheduled`;
-          dueSummaryBadge.className = 'text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700';
+          dueSummaryBadge.className = 'text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
         } else {
           dueSummaryBadge.textContent = `${dueItems.length} scheduled`;
-          dueSummaryBadge.className = 'text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+          dueSummaryBadge.className = 'text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
         }
       }
 
+      const filteredDueItems = dueItems.filter(item => {
+        if (state.dashboardDueFilter === 'OVERDUE') return item.nextDue.status === 'overdue';
+        if (state.dashboardDueFilter === 'SOON') return item.nextDue.daysDiff !== null && item.nextDue.daysDiff >= 0 && item.nextDue.daysDiff <= 7;
+        return true;
+      });
+
       if (dueListEl) {
-        if (dueItems.length === 0) {
-          dueListEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">All scheduled installments are settled or no active due dates found.</div>`;
+        if (filteredDueItems.length === 0) {
+          const emptyMsg = state.dashboardDueFilter === 'OVERDUE'
+            ? 'No overdue accounts right now.'
+            : state.dashboardDueFilter === 'SOON'
+              ? 'No installments due within the next 7 days.'
+              : 'All scheduled installments are settled or no active due dates found.';
+          dueListEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400">${emptyMsg}</div>`;
         } else {
-          dueListEl.innerHTML = dueItems.slice(0, 5).map(({ rec, m, nextDue }) => {
+          dueListEl.innerHTML = filteredDueItems.slice(0, 6).map(({ rec, m, nextDue }) => {
             const pillStyle = nextDue.status === 'overdue'
               ? 'bg-rose-100 text-rose-700 border border-rose-200'
               : nextDue.status === 'today' || nextDue.status === 'soon'
@@ -2000,7 +2346,7 @@
             const rowHighlight = nextDue.status === 'overdue' ? 'bg-rose-50/40' : '';
 
             return `
-              <div class="p-4 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition ${rowHighlight}">
+              <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition ${rowHighlight}">
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="font-bold text-sm text-slate-900 truncate">${escapeHtml(rec.name)}</span>
@@ -2013,8 +2359,11 @@
                   </p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
+                  <button onclick="copyBorrowerReminder('${rec.id}')" title="Copy Reminder Text" class="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white text-xs font-semibold rounded-lg transition">
+                    Remind
+                  </button>
                   <button onclick="openViewModal('${rec.id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition">
-                    Track Payment
+                    Track
                   </button>
                   <button onclick="openSoaModal('${rec.id}')" class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-semibold rounded-lg transition">
                     SOA
@@ -2103,8 +2452,47 @@
 
       const safeRecords = Array.isArray(state.records) ? state.records : [];
 
+      let countAll = safeRecords.length;
+      let countActive = 0;
+      let countOverdue = 0;
+      let countSettled = 0;
+
+      safeRecords.forEach(rawRec => {
+        const rec = normalizeRecord(rawRec);
+        const m = calculateLoanMetrics(rec);
+        if (m.remainingBalance <= 0.005) {
+          countSettled++;
+        } else {
+          countActive++;
+          if (m.overdueCount > 0) countOverdue++;
+        }
+      });
+
+      const elAll = document.getElementById('status-count-all');
+      const elActive = document.getElementById('status-count-active');
+      const elOverdue = document.getElementById('status-count-overdue');
+      const elSettled = document.getElementById('status-count-settled');
+      if (elAll) elAll.textContent = String(countAll);
+      if (elActive) elActive.textContent = String(countActive);
+      if (elOverdue) elOverdue.textContent = String(countOverdue);
+      if (elSettled) elSettled.textContent = String(countSettled);
+
+      document.querySelectorAll('.status-filter-pill').forEach(btn => {
+        const active = btn.dataset.statusFilter === state.statusFilter;
+        btn.className = active
+          ? 'status-filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-xs transition flex items-center gap-1.5 whitespace-nowrap shrink-0'
+          : 'status-filter-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition flex items-center gap-1.5 whitespace-nowrap shrink-0';
+      });
+
       const filtered = safeRecords.filter(rawRec => {
         const rec = normalizeRecord(rawRec);
+        const m = calculateLoanMetrics(rec);
+        const isSettled = m.remainingBalance <= 0.005;
+
+        if (state.statusFilter === 'ACTIVE' && isSettled) return false;
+        if (state.statusFilter === 'OVERDUE' && (isSettled || m.overdueCount === 0)) return false;
+        if (state.statusFilter === 'SETTLED' && !isSettled) return false;
+
         const matchesQuery = !query ||
           rec.name.toLowerCase().includes(query) ||
           rec.address.toLowerCase().includes(query) ||
@@ -2147,6 +2535,7 @@
       tableBody.innerHTML = filtered.map(rawRec => {
         const rec = normalizeRecord(rawRec);
         const m = calculateLoanMetrics(rec);
+        const nextDue = getNextDueInfo(rec, m);
         const bankBadge = rec.bankIssuer
           ? `<div class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/80">
                <i data-lucide="credit-card" class="w-3 h-3"></i>
@@ -2162,6 +2551,11 @@
         const overdueBadge = m.overdueCount > 0
           ? `<span class="mt-1 inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">${m.overdueCount} Overdue</span>`
           : '';
+        const payNextBtn = nextDue.hasNextDue
+          ? `<button onclick="quickMarkNextDuePaid('${rec.id}')" title="Mark Month ${nextDue.monthNum} Paid" class="px-2 py-1 text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white rounded-lg transition whitespace-nowrap">
+               ✓ Mo.${nextDue.monthNum}
+             </button>`
+          : `<span class="px-2 py-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 rounded-lg">Settled</span>`;
 
         return `
           <tr class="hover:bg-slate-50/90 transition">
@@ -2190,6 +2584,10 @@
             <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900">${formatMoney(m.totalPayable)}</td>
             <td class="py-3.5 px-4">
               <div class="flex items-center justify-center gap-1">
+                ${payNextBtn}
+                <button onclick="copyBorrowerReminder('${rec.id}')" title="Copy Collection Reminder" class="p-2 text-slate-600 hover:text-sky-600 hover:bg-sky-50 rounded-lg transition">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
                 <button onclick="openViewModal('${rec.id}')" title="View & Track Payments" class="p-2 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition">
                   <i data-lucide="eye" class="w-4 h-4"></i>
                 </button>
@@ -2211,6 +2609,7 @@
       mobileCards.innerHTML = filtered.map(rawRec => {
         const rec = normalizeRecord(rawRec);
         const m = calculateLoanMetrics(rec);
+        const nextDue = getNextDueInfo(rec, m);
         const bankBadge = rec.bankIssuer
           ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/80">
                ${escapeHtml(rec.bankIssuer)}${rec.cardLast4 ? ' ••' + escapeHtml(rec.cardLast4) : ''}
@@ -2258,6 +2657,27 @@
               </div>
             </div>
 
+            ${nextDue.hasNextDue ? `
+              <div class="flex items-center gap-2">
+                <button onclick="quickMarkNextDuePaid('${rec.id}')" class="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                  <span>Mark Mo. ${nextDue.monthNum} Paid (${formatMoney(m.monthlyDue)})</span>
+                </button>
+                <button onclick="copyBorrowerReminder('${rec.id}')" title="Copy Reminder" class="py-2 px-3 bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200/80 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Remind</span>
+                </button>
+              </div>
+            ` : `
+              <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200/80">
+                <span class="text-xs font-bold text-emerald-700">✓ Fully Settled</span>
+                <button onclick="copyBorrowerReminder('${rec.id}')" class="text-xs font-semibold text-sky-700 hover:underline flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3 h-3"></i>
+                  <span>Copy Summary</span>
+                </button>
+              </div>
+            `}
+
             <div class="grid grid-cols-4 gap-1.5 pt-1">
               <button onclick="openViewModal('${rec.id}')" class="py-2 px-2 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition">
                 <i data-lucide="eye" class="w-3.5 h-3.5"></i>
@@ -2281,6 +2701,26 @@
       }).join('');
 
       lucide.createIcons();
+    }
+
+    function quickMarkNextDuePaid(recordId) {
+      const idx = state.records.findIndex(r => r.id === recordId);
+      if (idx === -1) return;
+      const rec = normalizeRecord(state.records[idx], idx);
+      const m = calculateLoanMetrics(rec);
+      const nextDue = getNextDueInfo(rec, m);
+      if (!nextDue.hasNextDue) {
+        showToast('Account is already fully settled.', 'info');
+        return;
+      }
+      if (!rec.paidMonths.includes(nextDue.monthNum)) {
+        rec.paidMonths.push(nextDue.monthNum);
+        rec.paidMonths.sort((a, b) => a - b);
+      }
+      state.records[idx] = rec;
+      saveState();
+      refreshAllUI();
+      showToast(`Marked Month ${nextDue.monthNum} paid for ${rec.name}!`);
     }
 
     // =====================================================================
@@ -2483,6 +2923,19 @@
     // =====================================================================
     // VIEW RECORD & INTERACTIVE INSTALLMENT SCHEDULE MODAL
     // =====================================================================
+    function recalculatePaidMonthsFromLog(rec) {
+      const m = calculateLoanMetrics(rec);
+      const loggedSum = rec.paymentLog.reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0);
+      const coveredFromLog = m.monthlyDue > 0
+        ? Math.min(m.months, Math.floor((loggedSum + 0.005) / m.monthlyDue))
+        : 0;
+      const merged = new Set(rec.paidMonths.filter(monthIdx => monthIdx >= 1 && monthIdx <= m.months));
+      for (let monthIdx = 1; monthIdx <= coveredFromLog; monthIdx++) {
+        merged.add(monthIdx);
+      }
+      rec.paidMonths = Array.from(merged).sort((a, b) => a - b);
+    }
+
     function recordCustomPayment(recordId) {
       const idx = state.records.findIndex(r => r.id === recordId);
       if (idx === -1) return;
@@ -2490,6 +2943,8 @@
       const m = calculateLoanMetrics(rec);
 
       const amountInput = document.getElementById('custom-payment-amount');
+      const channelInput = document.getElementById('custom-payment-channel');
+      const refInput = document.getElementById('custom-payment-ref');
       const noteInput = document.getElementById('custom-payment-note');
       const rawAmount = parseFloat(amountInput ? amountInput.value : 0) || 0;
 
@@ -2507,6 +2962,8 @@
       const excessAmount = Math.max(0, rawAmount - m.remainingBalance);
       const isAdvanceOrOverpay = appliedAmount > m.monthlyDue + 0.005;
       const paymentType = isAdvanceOrOverpay ? 'Advance / Overpayment' : 'Installment Payment';
+      const channel = channelInput ? channelInput.value : 'Cash';
+      const referenceNo = refInput ? refInput.value.trim() : '';
       const remarks = (noteInput ? noteInput.value.trim() : '') ||
         (excessAmount > 0
           ? `Settled balance (excess ${formatMoney(excessAmount)} not applied)`
@@ -2519,21 +2976,13 @@
         date: new Date().toISOString().slice(0, 10),
         amount: Number(appliedAmount.toFixed(2)),
         type: paymentType,
+        channel,
+        referenceNo,
         note: remarks
       };
 
       rec.paymentLog = [...rec.paymentLog, newLogEntry];
-
-      const updatedMetrics = calculateLoanMetrics(rec);
-      const coveredMonthsCount = m.monthlyDue > 0
-        ? Math.min(m.months, Math.floor((updatedMetrics.amountPaid + 0.005) / m.monthlyDue))
-        : m.paidCount;
-
-      const mergedPaidMonths = new Set(rec.paidMonths);
-      for (let monthIdx = 1; monthIdx <= coveredMonthsCount; monthIdx++) {
-        mergedPaidMonths.add(monthIdx);
-      }
-      rec.paidMonths = Array.from(mergedPaidMonths).sort((a, b) => a - b);
+      recalculatePaidMonthsFromLog(rec);
 
       state.records[idx] = rec;
       saveState();
@@ -2541,12 +2990,82 @@
       openViewModal(recordId);
 
       if (excessAmount > 0) {
-        showToast(`Recorded ${formatMoney(appliedAmount)}; ${formatMoney(excessAmount)} excess returned/unapplied.`, 'info');
+        showToast(`Recorded ${formatMoney(appliedAmount)} via ${channel}; ${formatMoney(excessAmount)} excess unapplied.`, 'info');
       } else if (isAdvanceOrOverpay) {
-        showToast(`Recorded ${formatMoney(appliedAmount)} advance/overpayment! Balance reduced.`);
+        showToast(`Recorded ${formatMoney(appliedAmount)} advance via ${channel}!`);
       } else {
-        showToast(`Recorded payment of ${formatMoney(appliedAmount)}!`);
+        showToast(`Recorded payment of ${formatMoney(appliedAmount)} via ${channel}!`);
       }
+    }
+
+    function saveEditedPaymentLog(recordId, logId) {
+      const idx = state.records.findIndex(r => r.id === recordId);
+      if (idx === -1) return;
+      const rec = normalizeRecord(state.records[idx], idx);
+      const logIdx = rec.paymentLog.findIndex(item => item.id === logId);
+      if (logIdx === -1) return;
+
+      const amtEl = document.getElementById(`edit-log-amount-${logId}`);
+      const chanEl = document.getElementById(`edit-log-channel-${logId}`);
+      const refEl = document.getElementById(`edit-log-ref-${logId}`);
+      const noteEl = document.getElementById(`edit-log-note-${logId}`);
+
+      const newAmt = parseFloat(amtEl ? amtEl.value : 0) || 0;
+      if (newAmt <= 0) {
+        showToast('Amount must be greater than zero.', 'error');
+        return;
+      }
+
+      rec.paymentLog[logIdx] = {
+        ...rec.paymentLog[logIdx],
+        amount: Number(newAmt.toFixed(2)),
+        channel: chanEl ? chanEl.value : (rec.paymentLog[logIdx].channel || 'Cash'),
+        referenceNo: refEl ? refEl.value.trim() : '',
+        note: noteEl ? noteEl.value.trim() : ''
+      };
+
+      const m = calculateLoanMetrics(rec);
+      const loggedSum = rec.paymentLog.reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0);
+      const coveredFromLog = m.monthlyDue > 0
+        ? Math.min(m.months, Math.floor((loggedSum + 0.005) / m.monthlyDue))
+        : 0;
+      rec.paidMonths = Array.from({ length: coveredFromLog }, (_, i) => i + 1);
+
+      state.editingPaymentLogId = null;
+      state.records[idx] = rec;
+      saveState();
+      refreshAllUI();
+      openViewModal(recordId);
+      showToast('Payment entry updated!');
+    }
+
+    function deletePaymentLogEntry(recordId, logId) {
+      const idx = state.records.findIndex(r => r.id === recordId);
+      if (idx === -1) return;
+      const rec = normalizeRecord(state.records[idx], idx);
+      const entry = rec.paymentLog.find(item => item.id === logId);
+      if (!entry) return;
+
+      showConfirmDialog(
+        'Undo Payment Entry',
+        `Remove this ${formatMoney(entry.amount)} payment entry from ${rec.name}'s log? Balance will be recalculated.`,
+        () => {
+          rec.paymentLog = rec.paymentLog.filter(item => item.id !== logId);
+          const m = calculateLoanMetrics(rec);
+          const loggedSum = rec.paymentLog.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+          const coveredFromLog = m.monthlyDue > 0
+            ? Math.min(m.months, Math.floor((loggedSum + 0.005) / m.monthlyDue))
+            : 0;
+          rec.paidMonths = Array.from({ length: coveredFromLog }, (_, i) => i + 1);
+
+          state.editingPaymentLogId = null;
+          state.records[idx] = rec;
+          saveState();
+          refreshAllUI();
+          openViewModal(recordId);
+          showToast('Payment entry removed and balance updated.', 'info');
+        }
+      );
     }
 
     function openViewModal(id) {
@@ -2561,6 +3080,10 @@
         closeViewModal();
         openSoaModal(rec.id);
       };
+      const copyBtn = document.getElementById('modal-view-copy-btn');
+      if (copyBtn) {
+        copyBtn.onclick = () => copyBorrowerReminder(rec.id);
+      }
 
       const scheduleRows = Array.from({ length: m.months }, (_, idx) => {
         const monthNum = idx + 1;
@@ -2606,6 +3129,9 @@
         `;
       }).join('');
 
+      const paymentChannelOptions = ['Cash', 'GCash', 'Maya', 'Bank Transfer', ...state.ewallets, ...state.banks]
+        .filter((val, i, arr) => arr.indexOf(val) === i);
+
       const recentLogsHtml = rec.paymentLog.length > 0
         ? `
           <div class="border border-slate-200 rounded-xl overflow-hidden">
@@ -2613,17 +3139,53 @@
               <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">Recorded Payments &amp; Advances</span>
               <span class="text-[11px] font-mono font-semibold text-emerald-700">${formatMoney(m.amountPaid)} Total Paid</span>
             </div>
-            <div class="divide-y divide-slate-100 max-h-36 overflow-y-auto">
-              ${rec.paymentLog.slice().reverse().map(entry => `
-                <div class="px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
-                  <div class="min-w-0">
-                    <span class="font-semibold text-slate-800">${escapeHtml(entry.type || 'Payment')}</span>
-                    <span class="text-[10px] text-slate-400 ml-1.5 font-mono">${escapeHtml(entry.date || '')}</span>
-                    <p class="text-[11px] text-slate-500 truncate">${escapeHtml(entry.note || '')}</p>
+            <div class="divide-y divide-slate-100 max-h-52 overflow-y-auto">
+              ${rec.paymentLog.slice().reverse().map(entry => {
+                if (state.editingPaymentLogId === entry.id) {
+                  return `
+                    <div class="p-3 bg-amber-50/70 space-y-2 text-xs">
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input type="number" step="0.01" id="edit-log-amount-${entry.id}" value="${Number(entry.amount).toFixed(2)}" class="px-2.5 py-1.5 font-mono bg-white border border-amber-300 rounded-lg" />
+                        <select id="edit-log-channel-${entry.id}" class="px-2.5 py-1.5 bg-white border border-amber-300 rounded-lg">
+                          ${paymentChannelOptions.map(ch => `<option value="${escapeHtml(ch)}" ${(entry.channel || 'Cash') === ch ? 'selected' : ''}>${escapeHtml(ch)}</option>`).join('')}
+                        </select>
+                        <input type="text" id="edit-log-ref-${entry.id}" value="${escapeHtml(entry.referenceNo || '')}" placeholder="Ref No." class="px-2.5 py-1.5 font-mono bg-white border border-amber-300 rounded-lg" />
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <input type="text" id="edit-log-note-${entry.id}" value="${escapeHtml(entry.note || '')}" placeholder="Remarks" class="flex-1 min-w-0 px-2.5 py-1.5 bg-white border border-amber-300 rounded-lg" />
+                        <button type="button" onclick="saveEditedPaymentLog('${rec.id}', '${entry.id}')" class="px-3 py-1.5 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 shrink-0">Save</button>
+                        <button type="button" onclick="state.editingPaymentLogId = null; openViewModal('${rec.id}');" class="px-2.5 py-1.5 bg-slate-200 text-slate-700 font-semibold rounded-lg shrink-0">Cancel</button>
+                      </div>
+                    </div>
+                  `;
+                }
+
+                const channelPill = entry.channel
+                  ? `<span class="inline-block px-1.5 py-0.2 rounded bg-teal-50 text-teal-700 border border-teal-200/80 text-[10px] font-semibold">${escapeHtml(entry.channel)}${entry.referenceNo ? ' • #' + escapeHtml(entry.referenceNo) : ''}</span>`
+                  : '';
+
+                return `
+                  <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs hover:bg-slate-50">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-semibold text-slate-800">${escapeHtml(entry.type || 'Payment')}</span>
+                        ${channelPill}
+                        <span class="text-[10px] text-slate-400 font-mono">${escapeHtml(entry.date || '')}</span>
+                      </div>
+                      <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(entry.note || '')}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span class="font-mono font-bold text-emerald-700 mr-1">+${formatMoney(entry.amount)}</span>
+                      <button type="button" onclick="state.editingPaymentLogId = '${entry.id}'; openViewModal('${rec.id}');" title="Edit Entry" class="p-1 text-slate-400 hover:text-amber-600 rounded hover:bg-amber-50 transition">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button type="button" onclick="deletePaymentLogEntry('${rec.id}', '${entry.id}')" title="Undo / Delete Entry" class="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-rose-50 transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
                   </div>
-                  <span class="font-mono font-bold text-emerald-700 shrink-0">+${formatMoney(entry.amount)}</span>
-                </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
           </div>
         `
@@ -2669,7 +3231,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-950">Record Payment / Advance / Overpayment</h4>
-              <p class="text-[11px] text-indigo-700">Any amount above ${formatMoney(m.monthlyDue)} or paid early reduces remaining balance directly.</p>
+              <p class="text-[11px] text-indigo-700">Log incoming payment channel, reference number, and amount.</p>
             </div>
             ${m.remainingBalance > 0 ? `
               <button
@@ -2695,25 +3257,46 @@
                 class="w-full px-3 py-2 text-xs font-mono bg-white border border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 disabled:bg-slate-100"
               />
             </div>
-            <div class="sm:col-span-2">
-              <label for="custom-payment-note" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Payment / Advance Note (Optional)</label>
-              <div class="flex gap-2">
-                <input
-                  type="text"
-                  id="custom-payment-note"
-                  placeholder="e.g., Advance payment for next month, extra GCash transfer..."
-                  ${m.remainingBalance <= 0 ? 'disabled' : ''}
-                  class="flex-1 min-w-0 px-3 py-2 text-xs bg-white border border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 disabled:bg-slate-100"
-                />
-                <button
-                  type="button"
-                  onclick="recordCustomPayment('${rec.id}')"
-                  ${m.remainingBalance <= 0 ? 'disabled' : ''}
-                  class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white text-xs font-semibold rounded-xl transition whitespace-nowrap shrink-0"
-                >
-                  Apply
-                </button>
-              </div>
+            <div>
+              <label for="custom-payment-channel" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Payment Channel</label>
+              <select
+                id="custom-payment-channel"
+                ${m.remainingBalance <= 0 ? 'disabled' : ''}
+                class="w-full px-3 py-2 text-xs bg-white border border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 disabled:bg-slate-100"
+              >
+                ${paymentChannelOptions.map(ch => `<option value="${escapeHtml(ch)}">${escapeHtml(ch)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="custom-payment-ref" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Reference No. (Optional)</label>
+              <input
+                type="text"
+                id="custom-payment-ref"
+                placeholder="e.g., 90481234"
+                ${m.remainingBalance <= 0 ? 'disabled' : ''}
+                class="w-full px-3 py-2 text-xs font-mono bg-white border border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 disabled:bg-slate-100"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="custom-payment-note" class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Payment / Advance Note (Optional)</label>
+            <div class="flex gap-2">
+              <input
+                type="text"
+                id="custom-payment-note"
+                placeholder="e.g., Advance payment for next month..."
+                ${m.remainingBalance <= 0 ? 'disabled' : ''}
+                class="flex-1 min-w-0 px-3 py-2 text-xs bg-white border border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 disabled:bg-slate-100"
+              />
+              <button
+                type="button"
+                onclick="recordCustomPayment('${rec.id}')"
+                ${m.remainingBalance <= 0 ? 'disabled' : ''}
+                class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white text-xs font-semibold rounded-xl transition whitespace-nowrap shrink-0"
+              >
+                Apply Payment
+              </button>
             </div>
           </div>
         </div>
@@ -2750,102 +3333,87 @@
       `;
 
       document.getElementById('view-record-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeViewModal() {
+      state.editingPaymentLogId = null;
+      document.getElementById('view-record-modal').classList.add('hidden');
     }
 
     function toggleInstallmentPaid(recordId, monthNum) {
       const idx = state.records.findIndex(r => r.id === recordId);
       if (idx === -1) return;
       const rec = normalizeRecord(state.records[idx], idx);
+
       if (rec.paidMonths.includes(monthNum)) {
         rec.paidMonths = rec.paidMonths.filter(m => m !== monthNum);
+        showToast(`Month ${monthNum} marked unpaid.`, 'info');
       } else {
         rec.paidMonths.push(monthNum);
+        rec.paidMonths.sort((a, b) => a - b);
+        showToast(`Month ${monthNum} marked paid!`);
       }
+
       state.records[idx] = rec;
       saveState();
       refreshAllUI();
       openViewModal(recordId);
     }
 
-    function closeViewModal() {
-      document.getElementById('view-record-modal').classList.add('hidden');
-    }
-
-    // =====================================================================
-    // PAYMENT ACKNOWLEDGMENT SLIP (NON-RECEIPT CONFIRMATION)
-    // =====================================================================
     function openAckModal(recordId, monthNum) {
       const rawRec = state.records.find(r => r.id === recordId);
       if (!rawRec) return;
       const rec = normalizeRecord(rawRec);
       const m = calculateLoanMetrics(rec);
-      const ackDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-      const ackNo = `ACK-${rec.id}-M${monthNum}-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`;
-      const dueDate = getInstallmentDueDate(rec, monthNum);
+      const ackRef = `ACK-${rec.id}-M${monthNum}`;
+      const todayStr = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      const dueDateStr = getInstallmentDueDate(rec, monthNum);
 
       document.getElementById('ack-printable-area').innerHTML = `
-        <div class="space-y-4 border border-slate-200 rounded-2xl p-5 sm:p-6">
-          <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-200">
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-2 pb-3 border-b-2 border-slate-900">
             <div>
-              <span class="inline-block px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold uppercase tracking-wider mb-1">
-                Not an Official Receipt
-              </span>
-              <h2 class="text-base font-extrabold text-slate-900 tracking-tight">clearLedger &bull; PAYMENT ACKNOWLEDGMENT</h2>
-              <p class="text-[11px] text-slate-500">Record of installment payment logged in clearLedger</p>
+              <h2 class="text-base font-extrabold text-slate-900">clearLedger</h2>
+              <p class="text-[11px] text-slate-500">CAB &bull; Installment Billing Record</p>
             </div>
             <div class="text-right">
-              <p class="text-xs font-mono font-bold text-indigo-700">${escapeHtml(ackNo)}</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">Logged: ${ackDate}</p>
+              <span class="inline-block px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold uppercase">Payment Acknowledgment</span>
+              <p class="text-xs font-mono font-bold text-slate-800 mt-1">${ackRef}</p>
+              <p class="text-[11px] text-slate-500">Issued: ${todayStr}</p>
             </div>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 flex items-center justify-between">
-            <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">Acknowledged Amount</span>
-              <span class="text-xs text-emerald-700">Installment Month ${monthNum} (${Math.max(m.paidCount, m.effectivePaidMonths)}/${m.months} Paid)</span>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Borrower Name:</span>
+              <span class="font-bold text-slate-900">${escapeHtml(rec.name)}</span>
             </div>
-            <span class="text-lg sm:text-xl font-extrabold font-mono text-emerald-800">${formatMoney(m.monthlyDue)}</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-              <span class="text-[10px] font-bold uppercase text-slate-400 block">Borrower Details</span>
-              <p class="font-bold text-slate-900 text-sm">${escapeHtml(rec.name)}</p>
-              <p class="text-slate-600 leading-snug">${escapeHtml(rec.address)}</p>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Account ID:</span>
+              <span class="font-mono font-semibold text-slate-800">${escapeHtml(rec.id)}</span>
             </div>
-
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-              <span class="text-[10px] font-bold uppercase text-slate-400 block">Account Summary</span>
-              <div class="flex justify-between">
-                <span class="text-slate-500">Account ID:</span>
-                <span class="font-mono font-bold text-slate-900">${escapeHtml(rec.id)}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-500">Due Date:</span>
-                <span class="font-semibold text-slate-800">${dueDate}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-slate-500">Remaining Balance:</span>
-                <span class="font-mono font-bold text-indigo-700">${formatMoney(m.remainingBalance)}</span>
-              </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Installment Term Covered:</span>
+              <span class="font-mono font-bold text-indigo-700">Month ${monthNum} of ${m.months} (Due: ${dueDateStr})</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Installment Amount:</span>
+              <span class="font-mono font-extrabold text-emerald-700">${formatMoney(m.monthlyDue)}</span>
+            </div>
+            <div class="flex justify-between pt-1.5 border-t border-slate-200">
+              <span class="text-slate-500">Remaining Balance After Payment:</span>
+              <span class="font-mono font-bold text-slate-900">${formatMoney(m.remainingBalance)}</span>
             </div>
           </div>
 
-          <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-[11px] text-slate-500">
-            <p class="leading-snug">
-              This acknowledgment confirms internal ledger posting only and does not serve as a tax-registered receipt.
-            </p>
-            <div class="sm:text-right shrink-0">
-              <div class="border-t border-slate-400 pt-1 px-4 font-semibold text-slate-700">
-                CAB — Acknowledged By
-              </div>
-            </div>
-          </div>
+          <p class="text-[11px] text-slate-500 italic">
+            Note: This document serves as an internal installment payment acknowledgment slip and is not an official BIR tax receipt.
+          </p>
         </div>
       `;
 
       document.getElementById('ack-modal').classList.remove('hidden');
-      lucide.createIcons();
     }
 
     function closeAckModal() {
@@ -2870,6 +3438,11 @@
       const m = calculateLoanMetrics(rec);
       const todayStr = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
       const statementNo = `SOA-${rec.id}-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`;
+
+      const soaCopyBtn = document.getElementById('soa-copy-reminder-btn');
+      if (soaCopyBtn) {
+        soaCopyBtn.onclick = () => copyBorrowerReminder(rec.id);
+      }
 
       const interestDesc = !rec.hasInterest
         ? '0% (No Interest Applied)'
@@ -3277,22 +3850,26 @@
     }
 
     function exportDataAsJson() {
+      const nowIso = new Date().toISOString();
       const payload = {
         app: 'clearLedger',
-        version: '2.0',
-        exportedAt: new Date().toISOString(),
+        version: '2.1',
+        exportedAt: nowIso,
         currency: 'PHP',
         categories: state.categories,
         banks: state.banks,
         ewallets: state.ewallets,
         records: state.records
       };
-      const dateStamp = new Date().toISOString().slice(0, 10);
+      const dateStamp = nowIso.slice(0, 10);
       triggerFileDownload(
         JSON.stringify(payload, null, 2),
         `ClearLedger-Backup-${dateStamp}.json`,
         'application/json'
       );
+      localStorage.setItem(STORAGE_KEYS.LAST_BACKUP, nowIso);
+      localStorage.setItem(STORAGE_KEYS.CHANGES_SINCE_BACKUP, '0');
+      renderBackupReminderBanner();
       showToast(`Backup downloaded (${formatRecordLabel(state.records.length)}).`);
     }
 
@@ -3425,9 +4002,10 @@
     // INITIALIZATION & EVENT LISTENERS
     // =====================================================================
     document.addEventListener('DOMContentLoaded', async () => {
-      await ensureAuthVaultInitialized();
       loadState();
       setupIdleWatcher();
+
+      document.getElementById('setup-vault-form').addEventListener('submit', handleVaultSetupSubmit);
 
       document.getElementById('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -3438,66 +4016,17 @@
         );
       });
 
-      document.getElementById('open-change-cred-from-login-btn').addEventListener('click', () => {
-        openSecurityModal(true);
-      });
-
-      document.getElementById('open-security-modal-btn').addEventListener('click', () => {
-        openSecurityModal(false);
-      });
-
-      document.getElementById('security-btn-mobile').addEventListener('click', () => {
-        openSecurityModal(false);
-      });
-
-      document.getElementById('security-credentials-form').addEventListener('submit', handleSecurityCredentialsSubmit);
-
-      document.getElementById('toggle-password-btn').addEventListener('click', () => {
-        const pwdInput = document.getElementById('login-password');
-        const icon = document.getElementById('toggle-password-icon');
-        if (pwdInput.type === 'password') {
-          pwdInput.type = 'text';
-          icon.setAttribute('data-lucide', 'eye-off');
-        } else {
-          pwdInput.type = 'password';
-          icon.setAttribute('data-lucide', 'eye');
-        }
-        lucide.createIcons();
-      });
-
-      document.getElementById('logout-btn-desktop').addEventListener('click', () => handleLogout());
-      document.getElementById('logout-btn-mobile').addEventListener('click', () => handleLogout());
-
-      const handleResetDefaults = () => {
-        showConfirmDialog(
-          'Reset Workspace Lists',
-          'Restore the default debt categories, banks, and e-wallet providers?',
-          () => {
-            state.categories = [...DEFAULT_CATEGORIES];
-            state.banks = [...DEFAULT_BANKS];
-            state.ewallets = [...DEFAULT_EWALLETS];
-            saveState();
-            refreshAllUI();
-            showToast('Default categories, banks, and wallets restored!');
-          }
-        );
-      };
-      document.getElementById('reset-demo-btn-desktop').addEventListener('click', handleResetDefaults);
-      document.getElementById('reset-demo-btn-mobile').addEventListener('click', handleResetDefaults);
-
-      const restoreInput = document.getElementById('restore-backup-input');
-      if (restoreInput) {
-        restoreInput.addEventListener('change', handleRestoreBackupFile);
-      }
-
-      document.querySelectorAll('[data-nav]').forEach(btn => {
+      document.querySelectorAll('.due-filter-pill').forEach(btn => {
         btn.addEventListener('click', () => {
-          const target = btn.dataset.nav;
-          if (target === 'add-record') {
-            openAddRecordTab();
-          } else {
-            switchTab(target);
-          }
+          state.dashboardDueFilter = btn.dataset.dueFilter || 'ALL';
+          renderDashboard();
+        });
+      });
+
+      document.querySelectorAll('.status-filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statusFilter = btn.dataset.statusFilter || 'ALL';
+          renderRecordsDirectory();
         });
       });
 
@@ -3583,6 +4112,70 @@
           input.value = '';
         }
       });
+
+      document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.nav;
+          if (target) switchTab(target);
+        });
+      });
+
+      const togglePwdBtn = document.getElementById('toggle-password-btn');
+      if (togglePwdBtn) {
+        togglePwdBtn.addEventListener('click', () => {
+          const pwdInput = document.getElementById('login-password');
+          const iconEl = document.getElementById('toggle-password-icon');
+          const isHidden = pwdInput.type === 'password';
+          pwdInput.type = isHidden ? 'text' : 'password';
+          if (iconEl) {
+            iconEl.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+            lucide.createIcons();
+          }
+        });
+      }
+
+      const openCredFromLogin = document.getElementById('open-change-cred-from-login-btn');
+      if (openCredFromLogin) {
+        openCredFromLogin.addEventListener('click', () => openSecurityModal(true));
+      }
+
+      const openSecDesktop = document.getElementById('open-security-modal-btn');
+      if (openSecDesktop) openSecDesktop.addEventListener('click', () => openSecurityModal(false));
+
+      const openSecMobile = document.getElementById('security-btn-mobile');
+      if (openSecMobile) openSecMobile.addEventListener('click', () => openSecurityModal(false));
+
+      document.getElementById('security-credentials-form').addEventListener('submit', handleSecurityCredentialsSubmit);
+
+      const logoutDesktop = document.getElementById('logout-btn-desktop');
+      if (logoutDesktop) logoutDesktop.addEventListener('click', () => handleLogout('Session locked.'));
+
+      const logoutMobile = document.getElementById('logout-btn-mobile');
+      if (logoutMobile) logoutMobile.addEventListener('click', () => handleLogout('Session locked.'));
+
+      const restoreDefaultsHandler = () => {
+        showConfirmDialog(
+          'Restore Default Lists',
+          'Reset Debt Uses, Banks, and E-Wallets back to defaults? Your borrower records will remain intact.',
+          () => {
+            state.categories = [...DEFAULT_CATEGORIES];
+            state.banks = [...DEFAULT_BANKS];
+            state.ewallets = [...DEFAULT_EWALLETS];
+            saveState();
+            refreshAllUI();
+            showToast('Default categories, banks, and e-wallets restored.');
+          }
+        );
+      };
+
+      const resetDesktop = document.getElementById('reset-demo-btn-desktop');
+      if (resetDesktop) resetDesktop.addEventListener('click', restoreDefaultsHandler);
+
+      const resetMobile = document.getElementById('reset-demo-btn-mobile');
+      if (resetMobile) resetMobile.addEventListener('click', restoreDefaultsHandler);
+
+      const restoreInput = document.getElementById('restore-backup-input');
+      if (restoreInput) restoreInput.addEventListener('change', handleRestoreBackupFile);
 
       checkSession();
       switchTab('dashboard');
