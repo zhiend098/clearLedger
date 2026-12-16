@@ -3354,20 +3354,20 @@
         const dueDate = getInstallmentDueDate(rec, monthNum);
         return `
           <tr class="border-b border-slate-100 last:border-none ${isOverdue ? 'bg-rose-50/70' : ''}">
-            <td class="py-2.5 px-3 font-mono text-xs font-semibold ${isOverdue ? 'text-rose-800' : 'text-slate-700'}">Month ${monthNum}</td>
-            <td class="py-2.5 px-3 text-xs ${isOverdue ? 'text-rose-700 font-semibold' : 'text-slate-600'}">
-              ${dueDate}
-              ${isOverdue ? '<span class="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold uppercase tracking-wider">Overdue</span>' : ''}
+            <td class="py-2.5 px-2 sm:px-3 font-mono text-xs font-semibold whitespace-nowrap ${isOverdue ? 'text-rose-800' : 'text-slate-700'}">Mo. ${monthNum}</td>
+            <td class="py-2.5 px-2 sm:px-3 text-xs ${isOverdue ? 'text-rose-700 font-semibold' : 'text-slate-600'}">
+              <span class="whitespace-nowrap">${dueDate}</span>
+              ${isOverdue ? '<span class="mt-0.5 inline-block px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold uppercase tracking-wider">Overdue</span>' : ''}
             </td>
-            <td class="py-2.5 px-3 text-right font-mono text-xs font-bold text-slate-900">${formatMoney(m.monthlyDue)}</td>
-            <td class="py-2.5 px-3 text-right">
-              <div class="inline-flex items-center justify-end gap-1.5">
+            <td class="py-2.5 px-2 sm:px-3 text-right font-mono text-xs font-bold text-slate-900 whitespace-nowrap">${formatMoney(m.monthlyDue)}</td>
+            <td class="py-2.5 px-2 sm:px-3 text-right">
+              <div class="inline-flex flex-wrap items-center justify-end gap-1">
                 ${isPaid ? `
                   <button
                     type="button"
                     onclick="openAckModal('${rec.id}', ${monthNum})"
                     title="View Payment Acknowledgment"
-                    class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition"
+                    class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition whitespace-nowrap"
                   >
                     Acknowledge
                   </button>
@@ -3375,7 +3375,7 @@
                 <button
                   type="button"
                   onclick="toggleInstallmentPaid('${rec.id}', ${monthNum})"
-                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
+                  class="px-2 py-1 rounded-lg text-[11px] font-semibold transition whitespace-nowrap ${
                     isPaid
                       ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
                       : isOverdue
@@ -3586,14 +3586,14 @@
               <span class="text-xs font-mono text-slate-500">${Math.max(m.paidCount, m.effectivePaidMonths)} of ${m.months} Covered</span>
             </div>
           </div>
-          <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="border border-slate-200 rounded-xl overflow-x-auto">
             <table class="w-full text-left">
               <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-500">
                 <tr>
-                  <th class="py-2 px-3">Term</th>
-                  <th class="py-2 px-3">Due Date</th>
-                  <th class="py-2 px-3 text-right">Amount</th>
-                  <th class="py-2 px-3 text-right">Status</th>
+                  <th class="py-2 px-2 sm:px-3">Term</th>
+                  <th class="py-2 px-2 sm:px-3">Due Date</th>
+                  <th class="py-2 px-2 sm:px-3 text-right">Amount</th>
+                  <th class="py-2 px-2 sm:px-3 text-right">Status</th>
                 </tr>
               </thead>
               <tbody>${scheduleRows}</tbody>
@@ -3635,6 +3635,39 @@
       const ackNo = `ACK-${rec.id}-M${monthNum}-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`;
       const dueDate = getInstallmentDueDate(rec, monthNum);
 
+      // Find the matching logged payment entry for this installment month
+      const sortedLogs = [...rec.paymentLog].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      let matchedLog = sortedLogs.find(entry => String(entry.type || '').includes(`Month ${monthNum}`));
+      if (!matchedLog && sortedLogs.length > 0 && m.monthlyDue > 0) {
+        let cumulative = 0;
+        const targetThreshold = (monthNum - 1) * m.monthlyDue + 0.01;
+        for (const entry of sortedLogs) {
+          cumulative += Number(entry.amount) || 0;
+          if (cumulative >= targetThreshold) {
+            matchedLog = entry;
+            break;
+          }
+        }
+        if (!matchedLog) matchedLog = sortedLogs[sortedLogs.length - 1];
+      }
+
+      let datePaidDisplay = ackDate;
+      if (matchedLog && matchedLog.date) {
+        const parts = String(matchedLog.date).split('-');
+        if (parts.length === 3) {
+          const parsedPaid = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          if (!Number.isNaN(parsedPaid.getTime())) {
+            datePaidDisplay = parsedPaid.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+          }
+        } else {
+          datePaidDisplay = matchedLog.date;
+        }
+      }
+
+      const channelDisplay = matchedLog && matchedLog.channel
+        ? `${escapeHtml(matchedLog.channel)}${matchedLog.reference ? ' (' + escapeHtml(matchedLog.reference) + ')' : ''}`
+        : '';
+
       document.getElementById('ack-printable-area').innerHTML = `
         <div class="space-y-4 border border-slate-200 rounded-2xl p-5 sm:p-6">
           <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-200">
@@ -3647,16 +3680,17 @@
             </div>
             <div class="text-right">
               <p class="text-xs font-mono font-bold text-indigo-700">${escapeHtml(ackNo)}</p>
-              <p class="text-[11px] text-slate-500 mt-0.5">Logged: ${ackDate}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Issued: ${ackDate}</p>
             </div>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 flex items-center justify-between">
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 flex items-center justify-between gap-2">
             <div>
               <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">Acknowledged Amount</span>
               <span class="text-xs text-emerald-700">Installment Month ${monthNum} (${Math.max(m.paidCount, m.effectivePaidMonths)}/${m.months} Paid)</span>
+              <span class="text-[11px] font-semibold text-emerald-900 block mt-0.5">Date Paid: ${escapeHtml(datePaidDisplay)}</span>
             </div>
-            <span class="text-lg sm:text-xl font-extrabold font-mono text-emerald-800">${formatMoney(m.monthlyDue)}</span>
+            <span class="text-lg sm:text-xl font-extrabold font-mono text-emerald-800 shrink-0">${formatMoney(m.monthlyDue)}</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -3672,6 +3706,15 @@
                 <span class="text-slate-500">Account ID:</span>
                 <span class="font-mono font-bold text-slate-900">${escapeHtml(rec.id)}</span>
               </div>
+              <div class="flex justify-between">
+                <span class="text-slate-500">Date Paid:</span>
+                <span class="font-semibold text-emerald-700">${escapeHtml(datePaidDisplay)}</span>
+              </div>
+              ${channelDisplay ? `
+              <div class="flex justify-between">
+                <span class="text-slate-500">Channel / Ref:</span>
+                <span class="font-semibold text-slate-800">${channelDisplay}</span>
+              </div>` : ''}
               <div class="flex justify-between">
                 <span class="text-slate-500">Due Date:</span>
                 <span class="font-semibold text-slate-800">${dueDate}</span>
