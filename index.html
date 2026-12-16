@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="clearLedger" />
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%23312e81'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='url(%23bg)'/%3E%3Crect x='46' y='34' width='100' height='124' rx='16' fill='%23ffffff'/%3E%3Crect x='46' y='34' width='20' height='124' rx='6' fill='%23c7d2fe'/%3E%3Cline x1='80' y1='64' x2='128' y2='64' stroke='%2394a3b8' stroke-width='6' stroke-linecap='round'/%3E%3Cline x1='80' y1='84' x2='116' y2='84' stroke='%23cbd5e1' stroke-width='6' stroke-linecap='round'/%3E%3Ctext x='105' y='134' text-anchor='middle' fill='%234f46e5' font-family='Inter,Arial,sans-serif' font-size='34' font-weight='800'%3EcL%3C/text%3E%3C/svg%3E" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%23312e81'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='url(%23bg)'/%3E%3Crect x='46' y='34' width='100' height='124' rx='16' fill='%23ffffff'/%3E%3Crect x='46' y='34' width='20' height='124' rx='6' fill='%23c7d2fe'/%3E%3Cline x1='80' y1='64' x2='128' y2='64' stroke='%2394a3b8' stroke-width='6' stroke-linecap='round'/%3E%3Cline x1='80' y1='84' x2='116' y2='84' stroke='%23cbd5e1' stroke-width='6' stroke-linecap='round'/%3E%3Ctext x='105' y='134' text-anchor='middle' fill='%234f46e5' font-family='Inter,Arial,sans-serif' font-size='34' font-weight='800'%3EcL%3C/text%3E%3C/svg%3E" />
   <title>clearLedger</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -161,11 +163,11 @@
         <!-- Brand Header -->
         <div class="flex items-center gap-3 mb-6">
           <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-600/30">
-            <i data-lucide="landmark" class="w-6 h-6"></i>
+            <i data-lucide="book-open-check" class="w-6 h-6"></i>
           </div>
           <div>
             <h1 class="text-xl font-bold tracking-tight text-slate-900">clearLedger</h1>
-            <p class="text-xs font-medium text-slate-500">CAB &bull; Debt &amp; Installment Billing Portal</p>
+            <p class="text-xs font-medium text-slate-500">cL &bull; Debt &amp; Installment Billing Portal</p>
           </div>
         </div>
 
@@ -351,8 +353,8 @@
     <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-slate-900 text-slate-200 border-r border-slate-800 z-30 no-print">
       <div class="p-6 flex items-center gap-3 border-b border-slate-800">
-        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/30 font-extrabold text-xs tracking-wider">
-          CAB
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/30">
+          <i data-lucide="book-open-check" class="w-5 h-5"></i>
         </div>
         <div>
           <span class="font-bold text-base tracking-tight text-white block">clearLedger</span>
@@ -385,7 +387,7 @@
         <div class="px-3 py-2 rounded-xl bg-slate-800/70 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Authenticated</span>
-            <span id="desktop-user-name" class="text-xs font-semibold text-white truncate block">CAB</span>
+            <span id="desktop-user-name" class="text-xs font-semibold text-white truncate block">cL</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <button type="button" id="open-security-modal-btn" title="Settings & Vault Credentials" class="p-1.5 text-slate-400 hover:text-indigo-400 rounded-lg hover:bg-slate-700/70 transition">
@@ -410,8 +412,8 @@
       <!-- Top Header Bar -->
       <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2 no-print">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          <div class="lg:hidden w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 font-extrabold text-[10px] tracking-wider">
-            CAB
+          <div class="lg:hidden w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="book-open-check" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0 flex-1">
             <h1 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 tracking-tight whitespace-nowrap">clearLedger</h1>
@@ -1412,7 +1414,7 @@
           <div class="p-3.5 rounded-xl border border-slate-200 space-y-1">
             <span class="inline-block px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[10px] uppercase">Android (Chrome)</span>
             <p class="font-bold text-slate-900">Add to Home screen / Install</p>
-            <p class="text-slate-600 leading-relaxed">1. Tap the <strong>⋮ menu</strong> (top right).<br/>2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br/>3. Confirm to place the <strong>clearLedger</strong> shortcut on your home screen.</p>
+            <p class="text-slate-600 leading-relaxed">1. Tap the <strong>⋮ menu</strong> (top right).<br/>2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.<br/>3. Confirm to place the <strong>clearLedger</strong> account book shortcut on your home screen.</p>
           </div>
 
           <div class="p-3.5 rounded-xl border border-slate-200 space-y-1">
@@ -1487,15 +1489,19 @@
     let idleTimerId = null;
     let deferredInstallPrompt = null;
 
+    function getLedgerBookIconDataUrl() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#312e81"/></linearGradient></defs><rect width="192" height="192" rx="44" fill="url(#bg)"/><rect x="46" y="34" width="100" height="124" rx="16" fill="#ffffff"/><rect x="46" y="34" width="20" height="124" rx="6" fill="#c7d2fe"/><line x1="80" y1="64" x2="128" y2="64" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/><line x1="80" y1="84" x2="116" y2="84" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/><text x="105" y="134" text-anchor="middle" fill="#4f46e5" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="800">cL</text></svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
+    }
+
     function registerOfflineManifestAndWorker() {
       try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#4f46e5"/><text x="96" y="114" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-size="60" font-weight="800">CAB</text></svg>`;
-        const iconDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(iconSvg)}`;
+        const iconDataUrl = getLedgerBookIconDataUrl();
 
         const manifestObj = {
           name: 'clearLedger Billing Portal',
           short_name: 'clearLedger',
-          description: 'CAB Debt & Installment Billing Portal',
+          description: 'clearLedger Debt & Installment Billing Portal',
           start_url: './',
           scope: './',
           display: 'standalone',
@@ -1524,7 +1530,7 @@
         const isSecureContext = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
         if ('serviceWorker' in navigator && isSecureContext && location.protocol !== 'file:') {
           const swCode = `
-            const CACHE_NAME = 'clearledger-offline-v1';
+            const CACHE_NAME = 'clearledger-offline-v2';
             self.addEventListener('install', (event) => {
               event.waitUntil(
                 caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']).catch(() => {}))
@@ -1587,10 +1593,18 @@
         start_url: './index.html',
         display: 'standalone',
         background_color: '#f8fafc',
-        theme_color: '#4f46e5'
+        theme_color: '#4f46e5',
+        icons: [
+          {
+            src: getLedgerBookIconDataUrl(),
+            sizes: '192x192 512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
       };
       triggerFileDownload(JSON.stringify(manifestData, null, 2), 'manifest.json', 'application/manifest+json');
-      showToast('Downloaded manifest.json for standalone hosting.');
+      showToast('Downloaded manifest.json with clearLedger book icon.');
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -2094,7 +2108,7 @@
 
     function showAppShell() {
       const vault = getAuthVault();
-      const displayName = (vault && (vault.displayName || vault.username)) || 'CAB';
+      const displayName = (vault && (vault.displayName || vault.username)) || 'cL';
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
       document.getElementById('login-error').classList.add('hidden');
@@ -3675,7 +3689,7 @@
             </p>
             <div class="sm:text-right shrink-0">
               <div class="border-t border-slate-400 pt-1 px-4 font-semibold text-slate-700">
-                CAB — Acknowledged By
+                clearLedger — Acknowledged By
               </div>
             </div>
           </div>
@@ -3748,7 +3762,7 @@
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-4 border-b-2 border-slate-900">
             <div>
               <div class="flex items-center gap-2">
-                <div class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs">CL</div>
+                <div class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs">cL</div>
                 <div>
                   <h2 class="text-base font-extrabold tracking-tight text-slate-900 leading-tight">clearLedger Billing</h2>
                   <p class="text-[11px] text-slate-500">Account Receivables &amp; Installment Management</p>
@@ -3841,7 +3855,7 @@
           <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between gap-2 text-xs text-slate-500">
             <p>Please settle monthly installments on or before the due date.</p>
             <div class="sm:text-right shrink-0">
-              <p class="font-semibold text-slate-700">CAB &bull; clearLedger Authorized Billing</p>
+              <p class="font-semibold text-slate-700">clearLedger Authorized Billing</p>
             </div>
           </div>
         </div>
