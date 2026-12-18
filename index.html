@@ -2052,7 +2052,7 @@
               <div class="flex justify-between"><span class="text-slate-500">Debt Use:</span><strong class="text-slate-900">${escapeHtml(rec.debtUse)}</strong></div>
               <div class="flex justify-between"><span class="text-slate-500">Billing Date:</span><strong class="text-slate-900">${escapeHtml(rec.startDate)}</strong></div>
               ${lastPaymentDateStr ? `<div class="flex justify-between"><span class="text-slate-500">Last Payment Date:</span><strong class="text-emerald-700">${escapeHtml(lastPaymentDateStr)}</strong></div>` : ''}
-              <div class="flex justify-between"><span class="text-slate-500">Next Due Date:</span><strong class="text-indigo-700">${escapeHtml(nextDue.dueDateStr)}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Due Date:</span><strong class="text-indigo-700">${escapeHtml(nextDue.dueDateStr)}</strong></div>
               <div class="flex justify-between"><span class="text-slate-500">Current Due Amount:</span><strong class="font-mono text-emerald-700">${nextDue.hasNextDue ? formatMoney(m.monthlyDue) : formatMoney(0)}</strong></div>
               <div class="flex justify-between"><span class="text-slate-500">Progress:</span><strong class="font-mono">${covered}/${m.months} Paid</strong></div>
             </div>
