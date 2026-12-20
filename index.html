@@ -265,6 +265,11 @@
           <span>Debt Records</span>
           <span id="sidebar-record-count" class="ml-auto text-[11px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
         </button>
+        <button data-nav="transactions" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <i data-lucide="receipt-text" class="w-4 h-4"></i>
+          <span>Transactions</span>
+          <span id="sidebar-tx-count" class="ml-auto text-[11px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+        </button>
         <button data-nav="add-record" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-left">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>New Debt Record</span>
@@ -490,6 +495,71 @@
             <h3 class="text-sm font-bold text-slate-900">No debt records found</h3>
             <p class="text-xs text-slate-500 mt-1 mb-4">Adjust your search filters or create a new debt record.</p>
             <button type="button" onclick="openAddRecordTab()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition">+ Add New Debt Record</button>
+          </div>
+        </section>
+
+        <!-- TRANSACTIONS LOG -->
+        <section id="view-transactions" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Collected (Receivables)</span>
+              <span id="tx-kpi-collected" class="text-xl font-bold font-mono text-emerald-700 mt-1 block">₱0.00</span>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Paid Out (My Debts)</span>
+              <span id="tx-kpi-paid-out" class="text-xl font-bold font-mono text-amber-700 mt-1 block">₱0.00</span>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Total Transactions</span>
+              <span id="tx-kpi-count" class="text-xl font-bold font-mono text-slate-900 mt-1 block">0</span>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+            <div class="relative flex-1">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
+              <input type="text" id="tx-search-input" placeholder="Search party name, account ID, reference no., channel, or note..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition" />
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <select id="tx-filter-direction" aria-label="Filter by Transaction Direction" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700">
+                <option value="ALL">All Types</option>
+                <option value="receivable">Collected (Owed to Me)</option>
+                <option value="payable">Paid Out (My Debts)</option>
+              </select>
+              <select id="tx-filter-channel" aria-label="Filter by Payment Channel" class="px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700">
+                <option value="ALL">All Channels</option>
+                <option value="Cash">Cash</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="E-Wallet">E-Wallet</option>
+                <option value="Credit Card">Credit Card</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="tx-desktop-wrapper" class="hidden md:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-4">Date</th>
+                    <th class="py-3.5 px-4">Account / Party</th>
+                    <th class="py-3.5 px-4">Type &amp; Channel</th>
+                    <th class="py-3.5 px-4">Reference</th>
+                    <th class="py-3.5 px-4 text-right">Amount</th>
+                    <th class="py-3.5 px-4 text-center">Receipt</th>
+                  </tr>
+                </thead>
+                <tbody id="tx-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="tx-mobile-cards" class="md:hidden space-y-3"></div>
+
+          <div id="tx-empty-state" class="hidden bg-white rounded-2xl border border-slate-200/80 p-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3"><i data-lucide="receipt-text" class="w-6 h-6"></i></div>
+            <h3 class="text-sm font-bold text-slate-900">No transactions recorded yet</h3>
+            <p class="text-xs text-slate-500 mt-1">Payments recorded from Debt Records or due dates will appear here automatically.</p>
           </div>
         </section>
 
@@ -736,12 +806,12 @@
         </section>
       </main>
     </div>
-
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30 flex items-center justify-around px-2 py-1.5 no-print">
-      <button type="button" data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-[11px] font-semibold transition"><i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i><span>Dashboard</span></button>
-      <button type="button" data-nav="records" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-[11px] font-semibold transition"><i data-lucide="file-spreadsheet" class="w-5 h-5 mb-0.5"></i><span>Records</span></button>
-      <button type="button" data-nav="add-record" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-[11px] font-semibold transition"><i data-lucide="plus-circle" class="w-5 h-5 mb-0.5"></i><span>Add Debt</span></button>
-      <button type="button" data-nav="categories" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-[11px] font-semibold transition"><i data-lucide="tags" class="w-5 h-5 mb-0.5"></i><span>Uses/Banks</span></button>
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30 flex items-center justify-around px-1 py-1.5 no-print">
+      <button type="button" data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold transition"><i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i><span>Dashboard</span></button>
+      <button type="button" data-nav="records" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold transition"><i data-lucide="file-spreadsheet" class="w-5 h-5 mb-0.5"></i><span>Records</span></button>
+      <button type="button" data-nav="transactions" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold transition"><i data-lucide="receipt-text" class="w-5 h-5 mb-0.5"></i><span>Txns</span></button>
+      <button type="button" data-nav="add-record" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold transition"><i data-lucide="plus-circle" class="w-5 h-5 mb-0.5"></i><span>Add Debt</span></button>
+      <button type="button" data-nav="categories" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold transition"><i data-lucide="tags" class="w-5 h-5 mb-0.5"></i><span>Uses</span></button>
     </nav>
   </div>
 
@@ -1528,14 +1598,14 @@
 
     function switchTab(tabName) {
       state.activeTab = tabName;
-      ['dashboard', 'records', 'add-record', 'categories'].forEach(v => document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== tabName));
+      ['dashboard', 'records', 'transactions', 'add-record', 'categories'].forEach(v => document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== tabName));
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.nav === tabName;
         btn.className = active ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm transition text-left' : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition text-left';
       });
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const active = btn.dataset.nav === tabName;
-        btn.className = active ? 'mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-[11px] font-bold text-indigo-600 bg-indigo-50 transition' : 'mobile-nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition';
+        btn.className = active ? 'mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-bold text-indigo-600 bg-indigo-50 transition' : 'mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold text-slate-500 hover:text-slate-800 transition';
       });
       refreshAllUI();
       lucide.createIcons();
@@ -1566,8 +1636,292 @@
       openMarkPaidModal(id, nextDue.monthNum, false);
     }
 
+    function openLatestAdvanceAckModal(id) {
+      const idx = state.records.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      const rec = normalizeRecord(state.records[idx], idx);
+      const m = calculateLoanMetrics(rec);
+      const nextDue = getNextDueInfo(rec, m);
+      const advanceLog = [...(rec.paymentLog || [])]
+        .reverse()
+        .find(e => /advance/i.test(String(e.type || '')) || /advance/i.test(String(e.note || '')) || (Number(e.amount) || 0) > m.monthlyDue + 0.005);
+      const fallbackLog = advanceLog || (rec.paymentLog && rec.paymentLog[rec.paymentLog.length - 1]);
+      if (!fallbackLog) {
+        return showToast('No advance payment receipt found yet.', 'info');
+      }
+      const matchMonth = String(fallbackLog.type || '').match(/Month\s+(\d+)/i);
+      const mo = matchMonth ? Math.min(m.months, Math.max(1, parseInt(matchMonth[1], 10))) : (nextDue.monthNum || 1);
+      openAckModal(id, mo, fallbackLog);
+    }
+
     let pendingMarkPaid = null;
     function openMarkPaidModal(id, mo, reopenView = false, isAdvanceMode = false) {
+      const raw = state.records.find(r => r.id === id);
+      if (!raw) return;
+      const rec = normalizeRecord(raw);
+      const m = calculateLoanMetrics(rec);
+      pendingMarkPaid = { id, mo, reopenView };
+      document.getElementById('mark-paid-title').textContent = isAdvanceMode ? `Advance Payment (Mo. ${mo})` : `Record Payment (Mo. ${mo})`;
+      document.getElementById('mark-paid-subtitle').textContent = `${rec.name} (${rec.id}) • Monthly Due: ${formatMoney(m.monthlyDue)} • Remaining: ${formatMoney(m.remainingBalance)}`;
+      const amtInput = document.getElementById('mark-paid-amount');
+      if (amtInput) {
+        amtInput.max = String(Number(m.remainingBalance.toFixed(2)));
+        amtInput.value = '';
+        if (isAdvanceMode) {
+          setTimeout(() => { amtInput.focus(); }, 30);
+        }
+      }
+      document.getElementById('mark-paid-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('mark-paid-reference').value = '';
+      const channelSelect = document.getElementById('mark-paid-channel');
+      if (channelSelect) {
+        const defaultChannel = rec.bankIssuer
+          ? 'Bank Transfer'
+          : rec.ewalletProvider
+            ? 'E-Wallet'
+            : isCardOrInstallment(rec.debtUse)
+              ? 'Credit Card'
+              : 'Cash';
+        channelSelect.value = defaultChannel;
+      }
+      document.getElementById('mark-paid-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeMarkPaidModal() {
+      pendingMarkPaid = null;
+      document.getElementById('mark-paid-modal').classList.add('hidden');
+    }
+
+    function startEditRecord(id) {
+      const raw = state.records.find(r => r.id === id);
+      if (!raw) return;
+      const rec = normalizeRecord(raw);
+      populateFormDropdowns();
+      document.getElementById('edit-record-id').value = rec.id;
+      document.getElementById('dir-payable').checked = rec.direction === 'payable';
+      document.getElementById('dir-receivable').checked = rec.direction !== 'payable';
+      syncRecordDirectionUI();
+      document.getElementById('form-view-heading').textContent = `Edit Record (${rec.id})`;
+      document.getElementById('debtor-name').value = rec.name;
+      document.getElementById('debtor-address').value = rec.address;
+      document.getElementById('debt-start-date').value = rec.startDate;
+      document.getElementById('debt-due-date').value = rec.dueDate || '';
+      document.getElementById('debt-use-select').value = rec.debtUse;
+      document.getElementById('debt-bank-select').value = rec.bankIssuer || '';
+      document.getElementById('debt-card-last4').value = rec.cardLast4 || '';
+      document.getElementById('debt-ewallet-provider').value = rec.ewalletProvider || (state.ewallets[0] || '');
+      document.getElementById('debt-ewallet-ref').value = rec.ewalletRef || '';
+      document.getElementById('debt-principal').value = rec.principal;
+      document.getElementById('debt-months').value = rec.months;
+      document.getElementById('debt-has-interest').checked = rec.hasInterest;
+      document.getElementById('interest-fields-container').classList.toggle('hidden', !rec.hasInterest);
+      document.getElementById('debt-interest-type').value = rec.interestType;
+      document.getElementById('debt-interest-value').value = rec.interestValue;
+      document.getElementById('debt-notes').value = rec.notes || '';
+      updateChannelSectionVisibility();
+      updateLivePreview();
+      switchTab('add-record');
+    }
+
+    function confirmDeleteRecord(id) {
+      const rec = state.records.find(r => r.id === id);
+      if (!rec) return;
+      showConfirmDialog('Remove Debt Record', `Delete record for "${rec.name}" (${rec.id})?`, () => {
+        state.records = state.records.filter(r => r.id !== id);
+        saveState(true);
+        refreshAllUI();
+        showToast('Record deleted.', 'info');
+      });
+    }
+
+    function openViewModal(id) {
+      const raw = state.records.find(r => r.id === id);
+      if (!raw) return;
+      const rec = normalizeRecord(raw);
+      const m = calculateLoanMetrics(rec);
+      document.getElementById('modal-view-account-id').textContent = rec.id;
+      document.getElementById('modal-view-debtor-name').textContent = rec.name;
+      document.getElementById('modal-view-copy-btn').onclick = () => copyBorrowerReminder(rec.id);
+      document.getElementById('modal-view-soa-btn').onclick = () => { closeViewModal(); openSoaModal(rec.id); };
+
+      const rows = Array.from({ length: m.months }, (_, idx) => {
+        const mo = idx + 1;
+        const paid = rec.paidMonths.includes(mo) || mo <= m.effectivePaidMonths;
+        const overdue = isInstallmentOverdue(rec, mo, paid);
+        return `
+          <tr class="border-b border-slate-100 last:border-none ${overdue ? 'bg-rose-50/70' : ''}">
+            <td class="py-2.5 px-3 font-mono text-xs font-semibold">Mo. ${mo}</td>
+            <td class="py-2.5 px-3 text-xs">${getInstallmentDueDate(rec, mo)} ${overdue ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold">Overdue</span>' : ''}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-xs font-bold">${formatMoney(m.monthlyDue)}</td>
+            <td class="py-2.5 px-3 text-right">
+              <div class="inline-flex items-center gap-1">
+                ${paid ? `<button type="button" onclick="openAckModal('${rec.id}', ${mo})" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Acknowledge</button>` : ''}
+                <button type="button" onclick="toggleInstallmentPaid('${rec.id}', ${mo})" class="px-2 py-1 rounded-lg text-[11px] font-semibold ${paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${paid ? '✓ Paid' : 'Mark Paid'}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('modal-view-body').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+          <div><span class="text-[10px] uppercase text-slate-400 block">Principal</span><strong class="font-mono">${formatMoney(m.principal)}</strong></div>
+          <div><span class="text-[10px] uppercase text-slate-400 block">Interest</span><strong class="font-mono text-amber-600">${formatMoney(m.totalInterest)}</strong></div>
+          <div><span class="text-[10px] uppercase text-slate-400 block">Paid</span><strong class="font-mono text-emerald-700">${formatMoney(m.amountPaid)}</strong></div>
+          <div><span class="text-[10px] uppercase text-slate-400 block">Balance</span><strong class="font-mono text-rose-600">${formatMoney(m.remainingBalance)}</strong></div>
+        </div>
+        <div class="border border-slate-200 rounded-xl overflow-x-auto">
+          <table class="w-full text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-500">
+              <tr><th class="py-2 px-3">Term</th><th class="py-2 px-3">Due Date</th><th class="py-2 px-3 text-right">Amount</th><th class="py-2 px-3 text-right">Status</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+      document.getElementById('view-record-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function toggleInstallmentPaid(id, mo) {
+      const idx = state.records.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      const rec = normalizeRecord(state.records[idx], idx);
+      if (rec.paidMonths.includes(mo)) {
+        rec.paidMonths = rec.paidMonths.filter(m => m !== mo);
+        rec.paymentLog = rec.paymentLog.filter(e => !String(e.type || '').includes(`Month ${mo}`));
+        state.records[idx] = rec;
+        saveState(true);
+        refreshAllUI();
+        openViewModal(id);
+      } else {
+        openMarkPaidModal(id, mo, true);
+      }
+    }
+
+    function closeViewModal() { document.getElementById('view-record-modal').classList.add('hidden'); }
+
+    function openAckModal(id, mo, explicitEntry = null) {
+      const raw = state.records.find(r => r.id === id);
+      if (!raw) return;
+      const rec = normalizeRecord(raw);
+      const m = calculateLoanMetrics(rec);
+      const ackDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      const matched = explicitEntry || rec.paymentLog.find(e => String(e.type || '').includes(`Month ${mo}`)) || rec.paymentLog[rec.paymentLog.length - 1];
+      const datePaid = matched?.date ? new Date(matched.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ackDate;
+      const ackAmount = matched?.amount ? Number(matched.amount) : m.monthlyDue;
+      const isAdvanceReceipt = /advance/i.test(String(matched?.type || '')) || /advance/i.test(String(matched?.note || '')) || ackAmount > m.monthlyDue + 0.005;
+      const channelText = matched?.channel || rec.ewalletProvider || rec.bankIssuer || rec.debtUse || 'Cash';
+      const refText = matched?.reference || rec.ewalletRef || (rec.cardLast4 ? `•••• ${rec.cardLast4}` : '—');
+      const remarksBlock = rec.notes
+        ? `<div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Purchase Item / Remarks</span><p class="text-slate-700">${escapeHtml(rec.notes)}</p></div>`
+        : '';
+
+      document.getElementById('ack-printable-area').innerHTML = `
+        <div class="border-2 border-slate-900 rounded-2xl p-6 bg-white space-y-5">
+          <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
+            <div>
+              <div class="flex items-center gap-2 mb-1 flex-wrap">
+                <span class="text-xs font-extrabold tracking-tight text-indigo-700 uppercase">clearLedger</span>
+                ${isAdvanceReceipt ? `<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-bold uppercase">Advance Payment</span>` : ''}
+                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold uppercase">Not an Official Receipt</span>
+              </div>
+              <h2 class="text-lg font-extrabold tracking-tight text-slate-900">${isAdvanceReceipt ? 'ADVANCE PAYMENT ACKNOWLEDGMENT' : 'PAYMENT ACKNOWLEDGMENT'}</h2>
+              <p class="text-[11px] text-slate-500">Issued ${escapeHtml(ackDate)}</p>
+            </div>
+            <div class="text-right font-mono text-xs space-y-0.5">
+              <div class="text-[10px] uppercase text-slate-400 font-sans font-bold">Ref / Account</div>
+              <div class="font-bold text-slate-900">${escapeHtml(rec.id)}</div>
+              <div class="text-slate-600">Installment Mo. ${mo} of ${m.months}</div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">Amount Acknowledged (Paid)</span>
+              <div class="text-xs text-emerald-900 space-y-0.5 mt-0.5">
+                <div>Date Paid: <strong>${escapeHtml(datePaid)}</strong></div>
+                <div>Due Date: <strong>${getInstallmentDueDate(rec, mo)}</strong></div>
+              </div>
+            </div>
+            <div class="text-2xl font-extrabold font-mono text-emerald-800">${formatMoney(ackAmount)}</div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">${rec.direction === 'payable' ? 'Lender / Creditor' : 'Received From (Borrower)'}</span>
+              <p class="font-bold text-sm text-slate-900">${escapeHtml(rec.name)}</p>
+              <p class="text-slate-600">${escapeHtml(rec.address)}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="flex justify-between"><span class="text-slate-500">Status:</span><strong class="text-emerald-700">✓ Settled / Paid</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Channel:</span><strong class="text-slate-800">${escapeHtml(channelText)}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Reference:</span><strong class="font-mono text-slate-800">${escapeHtml(refText)}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Remaining Balance:</span><strong class="font-mono text-indigo-700">${formatMoney(m.remainingBalance)}</strong></div>
+            </div>
+          </div>
+
+          ${remarksBlock}
+
+          <p class="text-[10px] text-slate-500 leading-relaxed pt-3 border-t border-slate-200">
+            This acknowledgment serves solely as a private record of payment for the referenced installment and does not constitute a BIR-registered official receipt or waive any remaining unpaid obligation.
+          </p>
+        </div>
+      `;
+      document.getElementById('ack-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeAckModal() { document.getElementById('ack-modal').classList.add('hidden'); }
+    function printPaymentAcknowledgment() { document.body.classList.add('printing-ack'); window.print(); setTimeout(() => document.body.classList.remove('printing-ack'), 300); }
+
+    function renderCategoriesAndBanks() {
+      const renderList = (containerId, items, removeFnName) => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        if (!Array.isArray(items) || !items.length) {
+          el.innerHTML = `<div class="p-3.5 text-xs text-slate-400">No entries yet.</div>`;
+          return;
+        }
+        el.innerHTML = items.map((item, idx) => `
+          <div class="p-3.5 flex items-center justify-between gap-2 bg-white">
+            <span class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(item)}</span>
+            <button type="button" onclick="${removeFnName}(${idx})" title="Remove" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition shrink-0">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+      };
+      renderList('categories-list-container', state.categories, 'removeCategory');
+      renderList('banks-list-container', state.banks, 'removeBank');
+      renderList('ewallets-list-container', state.ewallets, 'removeEwallet');
+      lucide.createIcons();
+    }
+
+    function removeCategory(index) {
+      if (state.categories.length <= 1) {
+        return showToast('At least one debt use category is required.', 'info');
+      }
+      state.categories.splice(index, 1);
+      saveState(true);
+      refreshAllUI();
+      showToast('Debt use removed.', 'info');
+    }
+
+    function removeBank(index) {
+      state.banks.splice(index, 1);
+      saveState(true);
+      refreshAllUI();
+      showToast('Bank removed.', 'info');
+    }
+
+    function removeEwallet(index) {
+      state.ewallets.splice(index, 1);
+      saveState(true);
+      refreshAllUI();
+      showToast('E-wallet removed.', 'info');
+    }
+
+    function openSoaModal(id) {
       const raw = state.records.find(r => r.id === id);
       if (!raw) return;
       const rec = normalizeRecord(raw);
@@ -1801,278 +2155,114 @@
       lucide.createIcons();
     }
 
-    function startEditRecord(id) {
-      const raw = state.records.find(r => r.id === id);
+    function openTransactionAck(recordId, txId) {
+      const raw = state.records.find(r => r.id === recordId);
       if (!raw) return;
       const rec = normalizeRecord(raw);
-      populateFormDropdowns();
-      document.getElementById('edit-record-id').value = rec.id;
-      document.getElementById('dir-payable').checked = rec.direction === 'payable';
-      document.getElementById('dir-receivable').checked = rec.direction !== 'payable';
-      syncRecordDirectionUI();
-      document.getElementById('form-view-heading').textContent = `Edit Record (${rec.id})`;
-      document.getElementById('debtor-name').value = rec.name;
-      document.getElementById('debtor-address').value = rec.address;
-      document.getElementById('debt-start-date').value = rec.startDate;
-      document.getElementById('debt-due-date').value = rec.dueDate || '';
-      document.getElementById('debt-use-select').value = rec.debtUse;
-      document.getElementById('debt-bank-select').value = rec.bankIssuer || '';
-      document.getElementById('debt-card-last4').value = rec.cardLast4 || '';
-      document.getElementById('debt-ewallet-provider').value = rec.ewalletProvider || (state.ewallets[0] || '');
-      document.getElementById('debt-ewallet-ref').value = rec.ewalletRef || '';
-      document.getElementById('debt-principal').value = rec.principal;
-      document.getElementById('debt-months').value = rec.months;
-      document.getElementById('debt-has-interest').checked = rec.hasInterest;
-      document.getElementById('interest-fields-container').classList.toggle('hidden', !rec.hasInterest);
-      document.getElementById('debt-interest-type').value = rec.interestType;
-      document.getElementById('debt-interest-value').value = rec.interestValue;
-      document.getElementById('debt-notes').value = rec.notes || '';
-      updateChannelSectionVisibility();
-      updateLivePreview();
-      switchTab('add-record');
+      const entry = rec.paymentLog.find(e => e.id === txId) || null;
+      const moMatch = String(entry?.type || '').match(/Month\s+(\d+)/i);
+      const mo = moMatch ? Math.max(1, parseInt(moMatch[1], 10)) : 1;
+      openAckModal(recordId, mo, entry);
     }
 
-    function confirmDeleteRecord(id) {
-      const rec = state.records.find(r => r.id === id);
-      if (!rec) return;
-      showConfirmDialog('Remove Debt Record', `Delete record for "${rec.name}" (${rec.id})?`, () => {
-        state.records = state.records.filter(r => r.id !== id);
-        saveState(true);
-        refreshAllUI();
-        showToast('Record deleted.', 'info');
+    function renderTransactionsPage() {
+      const allTx = [];
+      state.records.forEach((raw, idx) => {
+        const rec = normalizeRecord(raw, idx);
+        (rec.paymentLog || []).forEach(entry => {
+          allTx.push({
+            rec,
+            entry,
+            amount: Number(entry.amount) || 0,
+            dateStr: String(entry.date || '')
+          });
+        });
       });
-    }
 
-    function openViewModal(id) {
-      const raw = state.records.find(r => r.id === id);
-      if (!raw) return;
-      const rec = normalizeRecord(raw);
-      const m = calculateLoanMetrics(rec);
-      document.getElementById('modal-view-account-id').textContent = rec.id;
-      document.getElementById('modal-view-debtor-name').textContent = rec.name;
-      document.getElementById('modal-view-copy-btn').onclick = () => copyBorrowerReminder(rec.id);
-      document.getElementById('modal-view-soa-btn').onclick = () => { closeViewModal(); openSoaModal(rec.id); };
+      allTx.sort((a, b) => b.dateStr.localeCompare(a.dateStr) || String(b.entry.id).localeCompare(String(a.entry.id)));
 
-      const rows = Array.from({ length: m.months }, (_, idx) => {
-        const mo = idx + 1;
-        const paid = rec.paidMonths.includes(mo) || mo <= m.effectivePaidMonths;
-        const overdue = isInstallmentOverdue(rec, mo, paid);
+      const collectedTotal = allTx.filter(t => t.rec.direction !== 'payable').reduce((s, t) => s + t.amount, 0);
+      const paidOutTotal = allTx.filter(t => t.rec.direction === 'payable').reduce((s, t) => s + t.amount, 0);
+
+      const txCountBadge = document.getElementById('sidebar-tx-count');
+      if (txCountBadge) txCountBadge.textContent = String(allTx.length);
+      const kpiCollected = document.getElementById('tx-kpi-collected');
+      const kpiPaidOut = document.getElementById('tx-kpi-paid-out');
+      const kpiCount = document.getElementById('tx-kpi-count');
+      if (kpiCollected) kpiCollected.textContent = formatMoney(collectedTotal);
+      if (kpiPaidOut) kpiPaidOut.textContent = formatMoney(paidOutTotal);
+      if (kpiCount) kpiCount.textContent = String(allTx.length);
+
+      const q = (document.getElementById('tx-search-input')?.value || '').trim().toLowerCase();
+      const dirFilter = document.getElementById('tx-filter-direction')?.value || 'ALL';
+      const chanFilter = document.getElementById('tx-filter-channel')?.value || 'ALL';
+
+      const filtered = allTx.filter(({ rec, entry }) => {
+        const okDir = dirFilter === 'ALL' || rec.direction === dirFilter;
+        const chan = String(entry.channel || '');
+        const okChan = chanFilter === 'ALL' || chan.toLowerCase().includes(chanFilter.toLowerCase());
+        const okQuery = !q || [rec.name, rec.id, entry.type, entry.channel, entry.reference, entry.note, entry.date].some(v => String(v || '').toLowerCase().includes(q));
+        return okDir && okChan && okQuery;
+      });
+
+      const tbody = document.getElementById('tx-table-body');
+      const cards = document.getElementById('tx-mobile-cards');
+      const wrap = document.getElementById('tx-desktop-wrapper');
+      const empty = document.getElementById('tx-empty-state');
+      if (!tbody || !cards || !wrap || !empty) return;
+
+      if (!filtered.length) {
+        tbody.innerHTML = '';
+        cards.innerHTML = '';
+        wrap.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      wrap.classList.remove('hidden');
+
+      tbody.innerHTML = filtered.map(({ rec, entry, amount }) => {
+        const isPayable = rec.direction === 'payable';
+        const badge = isPayable
+          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Paid Out</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Collected</span>`;
+        const formattedDate = entry.date ? new Date(entry.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
         return `
-          <tr class="border-b border-slate-100 last:border-none ${overdue ? 'bg-rose-50/70' : ''}">
-            <td class="py-2.5 px-3 font-mono text-xs font-semibold">Mo. ${mo}</td>
-            <td class="py-2.5 px-3 text-xs">${getInstallmentDueDate(rec, mo)} ${overdue ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold">Overdue</span>' : ''}</td>
-            <td class="py-2.5 px-3 text-right font-mono text-xs font-bold">${formatMoney(m.monthlyDue)}</td>
-            <td class="py-2.5 px-3 text-right">
-              <div class="inline-flex items-center gap-1">
-                ${paid ? `<button type="button" onclick="openAckModal('${rec.id}', ${mo})" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Acknowledge</button>` : ''}
-                <button type="button" onclick="toggleInstallmentPaid('${rec.id}', ${mo})" class="px-2 py-1 rounded-lg text-[11px] font-semibold ${paid ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${paid ? '✓ Paid' : 'Mark Paid'}</button>
-              </div>
-            </td>
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(formattedDate)}</td>
+            <td class="py-3.5 px-4"><div class="font-bold text-slate-900">${escapeHtml(rec.name)}</div><div class="text-[11px] font-mono text-slate-400">${escapeHtml(rec.id)}</div></td>
+            <td class="py-3.5 px-4"><div class="flex items-center gap-1.5 flex-wrap">${badge}<span class="text-xs font-semibold text-slate-700">${escapeHtml(entry.channel || 'Cash')}</span></div><div class="text-[11px] text-slate-500">${escapeHtml(entry.type || 'Installment Payment')}</div></td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-600">${escapeHtml(entry.reference || '—')}</td>
+            <td class="py-3.5 px-4 text-right font-mono font-bold ${isPayable ? 'text-amber-700' : 'text-emerald-700'}">${isPayable ? '-' : '+'}${formatMoney(amount)}</td>
+            <td class="py-3.5 px-4 text-center"><button type="button" onclick="openTransactionAck('${rec.id}', '${entry.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">Receipt</button></td>
           </tr>
         `;
       }).join('');
 
-      document.getElementById('modal-view-body').innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
-          <div><span class="text-[10px] uppercase text-slate-400 block">Principal</span><strong class="font-mono">${formatMoney(m.principal)}</strong></div>
-          <div><span class="text-[10px] uppercase text-slate-400 block">Interest</span><strong class="font-mono text-amber-600">${formatMoney(m.totalInterest)}</strong></div>
-          <div><span class="text-[10px] uppercase text-slate-400 block">Paid</span><strong class="font-mono text-emerald-700">${formatMoney(m.amountPaid)}</strong></div>
-          <div><span class="text-[10px] uppercase text-slate-400 block">Balance</span><strong class="font-mono text-rose-600">${formatMoney(m.remainingBalance)}</strong></div>
-        </div>
-        <div class="border border-slate-200 rounded-xl overflow-x-auto">
-          <table class="w-full text-left">
-            <thead class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-500">
-              <tr><th class="py-2 px-3">Term</th><th class="py-2 px-3">Due Date</th><th class="py-2 px-3 text-right">Amount</th><th class="py-2 px-3 text-right">Status</th></tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>
-      `;
-      document.getElementById('view-record-modal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function toggleInstallmentPaid(id, mo) {
-      const idx = state.records.findIndex(r => r.id === id);
-      if (idx === -1) return;
-      const rec = normalizeRecord(state.records[idx], idx);
-      if (rec.paidMonths.includes(mo)) {
-        rec.paidMonths = rec.paidMonths.filter(m => m !== mo);
-        rec.paymentLog = rec.paymentLog.filter(e => !String(e.type || '').includes(`Month ${mo}`));
-        state.records[idx] = rec;
-        saveState(true);
-        refreshAllUI();
-        openViewModal(id);
-      } else {
-        openMarkPaidModal(id, mo, true);
-      }
-    }
-
-    function closeViewModal() { document.getElementById('view-record-modal').classList.add('hidden'); }
-
-    function openAckModal(id, mo, explicitEntry = null) {
-      const raw = state.records.find(r => r.id === id);
-      if (!raw) return;
-      const rec = normalizeRecord(raw);
-      const m = calculateLoanMetrics(rec);
-      const ackDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-      const matched = explicitEntry || rec.paymentLog.find(e => String(e.type || '').includes(`Month ${mo}`)) || rec.paymentLog[rec.paymentLog.length - 1];
-      const datePaid = matched?.date ? new Date(matched.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ackDate;
-      const ackAmount = matched?.amount ? Number(matched.amount) : m.monthlyDue;
-      const isAdvanceReceipt = /advance/i.test(String(matched?.type || '')) || /advance/i.test(String(matched?.note || '')) || ackAmount > m.monthlyDue + 0.005;
-      const channelText = matched?.channel || rec.ewalletProvider || rec.bankIssuer || rec.debtUse || 'Cash';
-      const refText = matched?.reference || rec.ewalletRef || (rec.cardLast4 ? `•••• ${rec.cardLast4}` : '—');
-      const remarksBlock = rec.notes
-        ? `<div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">Purchase Item / Remarks</span><p class="text-slate-700">${escapeHtml(rec.notes)}</p></div>`
-        : '';
-
-      document.getElementById('ack-printable-area').innerHTML = `
-        <div class="border-2 border-slate-900 rounded-2xl p-6 bg-white space-y-5">
-          <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
-            <div>
-              <div class="flex items-center gap-2 mb-1 flex-wrap">
-                <span class="text-xs font-extrabold tracking-tight text-indigo-700 uppercase">clearLedger</span>
-                ${isAdvanceReceipt ? `<span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200 text-[10px] font-bold uppercase">Advance Payment</span>` : ''}
-                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold uppercase">Not an Official Receipt</span>
+      cards.innerHTML = filtered.map(({ rec, entry, amount }) => {
+        const isPayable = rec.direction === 'payable';
+        const formattedDate = entry.date ? new Date(entry.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-mono text-slate-400">${escapeHtml(formattedDate)} &bull; ${escapeHtml(rec.id)}</div>
+                <h3 class="text-sm font-bold text-slate-900">${escapeHtml(rec.name)}</h3>
+                <p class="text-xs text-slate-500">${escapeHtml(entry.channel || 'Cash')} &bull; ${escapeHtml(entry.type || 'Payment')}</p>
               </div>
-              <h2 class="text-lg font-extrabold tracking-tight text-slate-900">${isAdvanceReceipt ? 'ADVANCE PAYMENT ACKNOWLEDGMENT' : 'PAYMENT ACKNOWLEDGMENT'}</h2>
-              <p class="text-[11px] text-slate-500">Issued ${escapeHtml(ackDate)}</p>
+              <span class="font-mono text-sm font-bold ${isPayable ? 'text-amber-700' : 'text-emerald-700'}">${isPayable ? '-' : '+'}${formatMoney(amount)}</span>
             </div>
-            <div class="text-right font-mono text-xs space-y-0.5">
-              <div class="text-[10px] uppercase text-slate-400 font-sans font-bold">Ref / Account</div>
-              <div class="font-bold text-slate-900">${escapeHtml(rec.id)}</div>
-              <div class="text-slate-600">Installment Mo. ${mo} of ${m.months}</div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+              <span class="font-mono text-slate-500 truncate">Ref: ${escapeHtml(entry.reference || '—')}</span>
+              <button type="button" onclick="openTransactionAck('${rec.id}', '${entry.id}')" class="px-3 py-1 rounded-lg font-semibold bg-indigo-50 text-indigo-700">Receipt</button>
             </div>
           </div>
-
-          <div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">Amount Acknowledged (Paid)</span>
-              <div class="text-xs text-emerald-900 space-y-0.5 mt-0.5">
-                <div>Date Paid: <strong>${escapeHtml(datePaid)}</strong></div>
-                <div>Due Date: <strong>${getInstallmentDueDate(rec, mo)}</strong></div>
-              </div>
-            </div>
-            <div class="text-2xl font-extrabold font-mono text-emerald-800">${formatMoney(ackAmount)}</div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">${rec.direction === 'payable' ? 'Lender / Creditor' : 'Received From (Borrower)'}</span>
-              <p class="font-bold text-sm text-slate-900">${escapeHtml(rec.name)}</p>
-              <p class="text-slate-600">${escapeHtml(rec.address)}</p>
-            </div>
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-              <div class="flex justify-between"><span class="text-slate-500">Status:</span><strong class="text-emerald-700">✓ Settled / Paid</strong></div>
-              <div class="flex justify-between"><span class="text-slate-500">Channel:</span><strong class="text-slate-800">${escapeHtml(channelText)}</strong></div>
-              <div class="flex justify-between"><span class="text-slate-500">Reference:</span><strong class="font-mono text-slate-800">${escapeHtml(refText)}</strong></div>
-              <div class="flex justify-between"><span class="text-slate-500">Remaining Balance:</span><strong class="font-mono text-indigo-700">${formatMoney(m.remainingBalance)}</strong></div>
-            </div>
-          </div>
-
-          ${remarksBlock}
-
-          <p class="text-[10px] text-slate-500 leading-relaxed pt-3 border-t border-slate-200">
-            This acknowledgment serves solely as a private record of payment for the referenced installment and does not constitute a BIR-registered official receipt or waive any remaining unpaid obligation.
-          </p>
-        </div>
-      `;
-      document.getElementById('ack-modal').classList.remove('hidden');
+        `;
+      }).join('');
       lucide.createIcons();
     }
-    function closeAckModal() { document.getElementById('ack-modal').classList.add('hidden'); }
-    function printPaymentAcknowledgment() { document.body.classList.add('printing-ack'); window.print(); setTimeout(() => document.body.classList.remove('printing-ack'), 300); }
 
-    function openSoaModal(id) {
-      const raw = state.records.find(r => r.id === id);
-      if (!raw) return;
-      const rec = normalizeRecord(raw);
-      const m = calculateLoanMetrics(rec);
-      const covered = Math.max(m.paidCount, m.effectivePaidMonths);
-      const nextDue = getNextDueInfo(rec, m);
-      const statementDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-      const lastPayment = Array.isArray(rec.paymentLog) && rec.paymentLog.length
-        ? [...rec.paymentLog].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0]
-        : null;
-      const lastPaymentDateStr = lastPayment?.date
-        ? new Date(lastPayment.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-        : '';
-      const channelInfo = [];
-      if (rec.showBankOnSoa && rec.bankIssuer) channelInfo.push(`Bank: ${rec.bankIssuer}${rec.cardLast4 ? ` (•••• ${rec.cardLast4})` : ''}`);
-      if (rec.showEwalletOnSoa && rec.ewalletProvider) channelInfo.push(`E-Wallet: ${rec.ewalletProvider}${rec.ewalletRef ? ` (${rec.ewalletRef})` : ''}`);
-
-      const remarksSection = rec.notes
-        ? `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Purchase Item / Remarks</span><p class="text-slate-800 font-medium">${escapeHtml(rec.notes)}</p></div>`
-        : '';
-
-      document.getElementById('soa-copy-reminder-btn').onclick = () => copyBorrowerReminder(rec.id);
-      document.getElementById('soa-printable-area').innerHTML = `
-        <div class="space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b-2 border-slate-900">
-            <div>
-              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">clearLedger Billing</span>
-              <h2 class="text-xl font-extrabold tracking-tight text-slate-900">STATEMENT OF ACCOUNT</h2>
-              <p class="text-xs text-slate-500">Statement Date: ${escapeHtml(statementDate)}</p>
-            </div>
-            <div class="sm:text-right font-mono text-xs space-y-0.5">
-              <div class="text-[10px] font-sans font-bold uppercase text-slate-400">Account ID</div>
-              <div class="text-sm font-bold text-slate-900">${escapeHtml(rec.id)}</div>
-              <div class="text-slate-600">${rec.direction === 'payable' ? 'Payable (My Debt)' : 'Receivable'}</div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">${rec.direction === 'payable' ? 'Lender / Creditor' : 'Account Holder / Borrower'}</span>
-              <p class="font-bold text-sm text-slate-900">${escapeHtml(rec.name)}</p>
-              <p class="text-slate-600">${escapeHtml(rec.address)}</p>
-              ${channelInfo.length ? `<p class="text-[11px] text-slate-500 pt-1">${escapeHtml(channelInfo.join(' • '))}</p>` : ''}
-            </div>
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-              <div class="flex justify-between"><span class="text-slate-500">Debt Use:</span><strong class="text-slate-900">${escapeHtml(rec.debtUse)}</strong></div>
-              <div class="flex justify-between"><span class="text-slate-500">Billing Date:</span><strong class="text-slate-900">${escapeHtml(rec.startDate)}</strong></div>
-              ${lastPaymentDateStr ? `<div class="flex justify-between"><span class="text-slate-500">Last Payment Date:</span><strong class="text-emerald-700">${escapeHtml(lastPaymentDateStr)}</strong></div>` : ''}
-              <div class="flex justify-between"><span class="text-slate-500">Due Date:</span><strong class="text-indigo-700">${escapeHtml(nextDue.dueDateStr)}</strong></div>
-              <div class="flex justify-between"><span class="text-slate-500">Due Amount:</span><strong class="font-mono text-emerald-700">${nextDue.hasNextDue ? formatMoney(m.monthlyDue) : formatMoney(0)}</strong></div>
-              <div class="flex justify-between"><span class="text-slate-500">Progress:</span><strong class="font-mono">${covered}/${m.months} Paid</strong></div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="p-3 rounded-xl border border-slate-200"><span class="text-[10px] uppercase text-slate-400 block">Principal</span><strong class="font-mono text-sm">${formatMoney(m.principal)}</strong></div>
-            <div class="p-3 rounded-xl border border-slate-200"><span class="text-[10px] uppercase text-slate-400 block">Interest</span><strong class="font-mono text-sm text-amber-600">${formatMoney(m.totalInterest)}</strong></div>
-            <div class="p-3 rounded-xl border border-slate-200"><span class="text-[10px] uppercase text-slate-400 block">Paid to Date</span><strong class="font-mono text-sm text-emerald-700">${formatMoney(m.amountPaid)}</strong></div>
-            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><span class="text-[10px] uppercase text-indigo-700 block">Remaining Balance</span><strong class="font-mono text-sm text-indigo-950">${formatMoney(m.remainingBalance)}</strong></div>
-          </div>
-
-          ${remarksSection}
-
-          <p class="text-[11px] text-slate-500 leading-relaxed pt-3 border-t border-slate-200">
-            Notice: This Statement of Account reflects recorded balances as of ${escapeHtml(statementDate)} and does not waive accrued interest, late charges, or legal rights to recover any remaining unpaid obligation.
-          </p>
-        </div>
-      `;
-      document.getElementById('soa-modal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-    function closeSoaModal() { document.getElementById('soa-modal').classList.add('hidden'); }
-
-    function renderCategoriesAndBanks() {
-      const renderList = (id, items, onDel) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.innerHTML = items.map((item, idx) => `<div class="p-3.5 flex items-center justify-between gap-2"><span class="text-sm font-semibold text-slate-900">${escapeHtml(item)}</span><button type="button" onclick="${onDel}(${idx})" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`).join('');
-      };
-      renderList('categories-list-container', state.categories, 'removeCategory');
-      renderList('banks-list-container', state.banks, 'removeBank');
-      renderList('ewallets-list-container', state.ewallets, 'removeEwallet');
-      lucide.createIcons();
-    }
-    function removeCategory(i) { if (state.categories.length > 1) { state.categories.splice(i, 1); saveState(true); refreshAllUI(); } }
-    function removeBank(i) { state.banks.splice(i, 1); saveState(true); refreshAllUI(); }
-    function removeEwallet(i) { if (state.ewallets.length > 1) { state.ewallets.splice(i, 1); saveState(true); refreshAllUI(); } }
-
-    function refreshAllUI() { renderDashboard(); renderRecordsDirectory(); populateFormDropdowns(); renderCategoriesAndBanks(); }
+    function refreshAllUI() { renderDashboard(); renderRecordsDirectory(); renderTransactionsPage(); populateFormDropdowns(); renderCategoriesAndBanks(); }
 
     document.addEventListener('DOMContentLoaded', () => {
       registerOfflineManifestAndWorker();
@@ -2154,6 +2344,9 @@
       document.getElementById('records-search-input').addEventListener('input', renderRecordsDirectory);
       document.getElementById('records-filter-category').addEventListener('change', renderRecordsDirectory);
       document.getElementById('records-filter-bank').addEventListener('change', renderRecordsDirectory);
+      document.getElementById('tx-search-input')?.addEventListener('input', renderTransactionsPage);
+      document.getElementById('tx-filter-direction')?.addEventListener('change', renderTransactionsPage);
+      document.getElementById('tx-filter-channel')?.addEventListener('change', renderTransactionsPage);
       document.getElementById('debt-use-select').addEventListener('change', updateChannelSectionVisibility);
       document.getElementById('debt-has-interest').addEventListener('change', (e) => { document.getElementById('interest-fields-container').classList.toggle('hidden', !e.target.checked); updateLivePreview(); });
       ['debt-principal', 'debt-months', 'debt-interest-type', 'debt-interest-value'].forEach(id => document.getElementById(id).addEventListener('input', updateLivePreview));
