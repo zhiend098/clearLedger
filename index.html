@@ -736,6 +736,26 @@
                 <input type="text" id="debt-notes" placeholder="e.g., Installment, GCash transfer, loan..." class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl" />
               </div>
 
+              <div class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 space-y-2">
+                <span class="block text-xs font-semibold uppercase tracking-wider text-indigo-900">Advance / Overpayment Allocation</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-indigo-200 cursor-pointer has-[:checked]:ring-2 has-[:checked]:ring-indigo-500/40 has-[:checked]:border-indigo-600">
+                    <input type="radio" name="advance-allocation" id="alloc-next-due" value="next_due" checked class="mt-0.5 text-indigo-600" />
+                    <div>
+                      <span class="text-xs font-bold text-slate-900 block">Option A: Next-Due Reduction</span>
+                      <span class="text-[11px] text-slate-500">Rolling credit lowers upcoming monthly due</span>
+                    </div>
+                  </label>
+                  <label class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer has-[:checked]:ring-2 has-[:checked]:ring-indigo-500/40 has-[:checked]:border-indigo-600">
+                    <input type="radio" name="advance-allocation" id="alloc-principal" value="principal" class="mt-0.5 text-indigo-600" />
+                    <div>
+                      <span class="text-xs font-bold text-slate-900 block">Principal Reduction</span>
+                      <span class="text-[11px] text-slate-500">Keep monthly due; shorten remaining months</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
               <div class="p-4 rounded-2xl bg-slate-900 text-white grid grid-cols-3 gap-3 text-center">
                 <div>
                   <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Total Interest</span>
@@ -1185,6 +1205,7 @@
         interestValue: parseFloat(rec.interestValue) || 0,
         startDate: rec.startDate || new Date().toISOString().split('T')[0],
         dueDate: rec.dueDate ? String(rec.dueDate) : '',
+        advanceAllocation: rec.advanceAllocation === 'principal' ? 'principal' : 'next_due',
         notes: String(rec.notes || ''),
         paidMonths: paidList,
         paymentLog: normalizedLog
@@ -1230,12 +1251,22 @@
       const loggedPaidTotal = Array.isArray(rec.paymentLog) ? rec.paymentLog.reduce((s, e) => s + (Number(e.amount) || 0), 0) : 0;
       const amountPaid = Math.min(totalPayable, Math.max(loggedPaidTotal, paidMonths.length * monthlyDue));
       const remainingBalance = Math.max(0, totalPayable - amountPaid);
+      const advanceAllocation = rec.advanceAllocation === 'principal' ? 'principal' : 'next_due';
       const effectivePaidMonths = monthlyDue > 0 ? Math.min(months, Math.floor((amountPaid + 0.005) / monthlyDue)) : 0;
+      const excessCredit = (advanceAllocation === 'next_due' && remainingBalance > 0.005)
+        ? Math.max(0, Number((amountPaid - effectivePaidMonths * monthlyDue).toFixed(2)))
+        : 0;
+      const nextDueAmount = remainingBalance > 0.005
+        ? Number(Math.min(remainingBalance, Math.max(0, monthlyDue - excessCredit)).toFixed(2))
+        : 0;
+      const estimatedMonthsLeft = remainingBalance > 0.005 && monthlyDue > 0
+        ? Math.max(1, Math.ceil((remainingBalance - 0.005) / monthlyDue))
+        : 0;
       let overdueCount = 0;
       for (let i = 1; i <= months; i++) {
         if (isInstallmentOverdue(rec, i, paidMonths.includes(i) || i <= effectivePaidMonths)) overdueCount++;
       }
-      return { principal, months, totalInterest, totalPayable, monthlyDue, paidCount: paidMonths.length, effectivePaidMonths, amountPaid, remainingBalance, overdueCount };
+      return { principal, months, totalInterest, totalPayable, monthlyDue, paidCount: paidMonths.length, effectivePaidMonths, amountPaid, remainingBalance, advanceAllocation, excessCredit, nextDueAmount, estimatedMonthsLeft, overdueCount };
     }
 
     function loadState() {
@@ -1586,6 +1617,7 @@
       document.getElementById('debt-record-form').reset();
       document.getElementById('edit-record-id').value = '';
       document.getElementById('dir-receivable').checked = true;
+      document.getElementById('alloc-next-due').checked = true;
       syncRecordDirectionUI();
       document.getElementById('form-view-heading').textContent = 'Add New Debt Record';
       document.getElementById('debt-start-date').value = new Date().toISOString().split('T')[0];
@@ -1702,6 +1734,8 @@
       document.getElementById('edit-record-id').value = rec.id;
       document.getElementById('dir-payable').checked = rec.direction === 'payable';
       document.getElementById('dir-receivable').checked = rec.direction !== 'payable';
+      document.getElementById('alloc-principal').checked = rec.advanceAllocation === 'principal';
+      document.getElementById('alloc-next-due').checked = rec.advanceAllocation !== 'principal';
       syncRecordDirectionUI();
       document.getElementById('form-view-heading').textContent = `Edit Record (${rec.id})`;
       document.getElementById('debtor-name').value = rec.name;
@@ -1973,7 +2007,9 @@
               <div class="flex justify-between"><span class="text-slate-500">Billing Date:</span><strong class="text-slate-900">${escapeHtml(rec.startDate)}</strong></div>
               ${lastPaymentDateStr ? `<div class="flex justify-between"><span class="text-slate-500">Last Payment Date:</span><strong class="text-emerald-700">${escapeHtml(lastPaymentDateStr)}</strong></div>` : ''}
               <div class="flex justify-between"><span class="text-slate-500">Due Date:</span><strong class="text-indigo-700">${escapeHtml(nextDue.dueDateStr)}</strong></div>
-              <div class="flex justify-between"><span class="text-slate-500">Due Amount:</span><strong class="font-mono text-emerald-700">${nextDue.hasNextDue ? formatMoney(m.monthlyDue) : formatMoney(0)}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Due Amount:</span><strong class="font-mono text-emerald-700">${nextDue.hasNextDue ? formatMoney(m.nextDueAmount) : formatMoney(0)}</strong></div>
+              ${nextDue.hasNextDue && m.excessCredit > 0.005 ? `<div class="flex justify-between"><span class="text-slate-500">Advance Credit Applied:</span><strong class="font-mono text-indigo-700">-${formatMoney(m.excessCredit)}</strong></div>` : ''}
+              ${nextDue.hasNextDue && m.advanceAllocation === 'principal' ? `<div class="flex justify-between"><span class="text-slate-500">Allocation Mode:</span><strong class="text-slate-800">Principal Reduction (~${m.estimatedMonthsLeft} mos left)</strong></div>` : ''}
               <div class="flex justify-between"><span class="text-slate-500">Progress:</span><strong class="font-mono">${covered}/${m.months} Paid</strong></div>
             </div>
           </div>
@@ -2413,6 +2449,7 @@
           hasInterest: document.getElementById('debt-has-interest').checked,
           interestType: document.getElementById('debt-interest-type').value,
           interestValue: parseFloat(document.getElementById('debt-interest-value').value) || 0,
+          advanceAllocation: document.getElementById('alloc-principal')?.checked ? 'principal' : 'next_due',
           notes: document.getElementById('debt-notes').value.trim()
         };
         if (editId) {
