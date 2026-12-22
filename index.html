@@ -69,8 +69,8 @@
       }
 
       body:not(.printing-ack) #soa-modal {
-        position: absolute !important;
-        inset: 0 !important;
+        position: static !important;
+        inset: auto !important;
         width: 100% !important;
         height: auto !important;
         background: #ffffff !important;
@@ -79,6 +79,38 @@
         display: block !important;
         overflow: visible !important;
         box-shadow: none !important;
+      }
+
+      body:not(.printing-ack) #soa-modal > div {
+        max-width: 100% !important;
+        width: 100% !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+
+      body:not(.printing-ack) #soa-printable-area {
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 2mm !important;
+        width: 100% !important;
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      body:not(.printing-ack) #soa-printable-area .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0.75rem !important;
+      }
+
+      body:not(.printing-ack) #soa-printable-area .p-6,
+      body:not(.printing-ack) #soa-printable-area .sm\:p-10,
+      body:not(.printing-ack) #soa-printable-area .p-4 {
+        padding: 0.65rem !important;
       }
 
       body:not(.printing-ack) #soa-modal > div {
@@ -1884,7 +1916,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">${rec.direction === 'payable' ? 'Lender / Creditor' : 'Received From '}</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">${rec.direction === 'payable' ? 'Lender / Creditor' : 'Received From (Borrower)'}</span>
               <p class="font-bold text-sm text-slate-900">${escapeHtml(rec.name)}</p>
               <p class="text-slate-600">${escapeHtml(rec.address)}</p>
             </div>
