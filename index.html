@@ -1868,7 +1868,6 @@
             <div class="text-right font-mono text-xs space-y-0.5">
               <div class="text-[10px] uppercase text-slate-400 font-sans font-bold">Ref / Account</div>
               <div class="font-bold text-slate-900">${escapeHtml(rec.id)}</div>
-              <div class="text-slate-600">Installment Mo. ${mo} of ${m.months}</div>
             </div>
           </div>
 
@@ -1894,6 +1893,7 @@
               <div class="flex justify-between"><span class="text-slate-500">Channel:</span><strong class="text-slate-800">${escapeHtml(channelText)}</strong></div>
               <div class="flex justify-between"><span class="text-slate-500">Reference:</span><strong class="font-mono text-slate-800">${escapeHtml(refText)}</strong></div>
               <div class="flex justify-between"><span class="text-slate-500">Remaining Balance:</span><strong class="font-mono text-indigo-700">${formatMoney(m.remainingBalance)}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Installment Term:</span><strong class="font-mono text-slate-700">Mo. ${mo} of ${m.months}</strong></div>
             </div>
           </div>
 
