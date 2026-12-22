@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="clearLedger" />
@@ -1083,11 +1084,12 @@
 
     function registerOfflineManifestAndWorker() {
       try {
+        const baseUrl = new URL('./', location.href).href;
         const manifestObj = {
           name: 'clearLedger Billing Portal',
           short_name: 'clearLedger',
-          start_url: './',
-          scope: './',
+          start_url: baseUrl,
+          scope: baseUrl,
           display: 'standalone',
           background_color: '#f8fafc',
           theme_color: '#4f46e5',
@@ -1926,36 +1928,76 @@
       if (!raw) return;
       const rec = normalizeRecord(raw);
       const m = calculateLoanMetrics(rec);
-      pendingMarkPaid = { id, mo, reopenView };
-      document.getElementById('mark-paid-title').textContent = isAdvanceMode ? `Advance Payment (Mo. ${mo})` : `Record Payment (Mo. ${mo})`;
-      document.getElementById('mark-paid-subtitle').textContent = `${rec.name} (${rec.id}) • Monthly Due: ${formatMoney(m.monthlyDue)} • Remaining: ${formatMoney(m.remainingBalance)}`;
-      const amtInput = document.getElementById('mark-paid-amount');
-      if (amtInput) {
-        amtInput.max = String(Number(m.remainingBalance.toFixed(2)));
-        amtInput.value = '';
-        if (isAdvanceMode) {
-          setTimeout(() => { amtInput.focus(); }, 30);
-        }
-      }
-      document.getElementById('mark-paid-date').value = new Date().toISOString().slice(0, 10);
-      document.getElementById('mark-paid-reference').value = '';
-      const channelSelect = document.getElementById('mark-paid-channel');
-      if (channelSelect) {
-        const defaultChannel = rec.bankIssuer
-          ? 'Bank Transfer'
-          : rec.ewalletProvider
-            ? 'E-Wallet'
-            : isCardOrInstallment(rec.debtUse)
-              ? 'Credit Card'
-              : 'Cash';
-        channelSelect.value = defaultChannel;
-      }
-      document.getElementById('mark-paid-modal').classList.remove('hidden');
+      const covered = Math.max(m.paidCount, m.effectivePaidMonths);
+      const nextDue = getNextDueInfo(rec, m);
+      const statementDate = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      const lastPayment = Array.isArray(rec.paymentLog) && rec.paymentLog.length
+        ? [...rec.paymentLog].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0]
+        : null;
+      const lastPaymentDateStr = lastPayment?.date
+        ? new Date(lastPayment.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        : '';
+      const channelInfo = [];
+      if (rec.showBankOnSoa && rec.bankIssuer) channelInfo.push(`Bank: ${rec.bankIssuer}${rec.cardLast4 ? ` (•••• ${rec.cardLast4})` : ''}`);
+      if (rec.showEwalletOnSoa && rec.ewalletProvider) channelInfo.push(`E-Wallet: ${rec.ewalletProvider}${rec.ewalletRef ? ` (${rec.ewalletRef})` : ''}`);
+
+      const remarksSection = rec.notes
+        ? `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Purchase Item / Remarks</span><p class="text-slate-800 font-medium">${escapeHtml(rec.notes)}</p></div>`
+        : '';
+
+      document.getElementById('soa-copy-reminder-btn').onclick = () => copyBorrowerReminder(rec.id);
+      document.getElementById('soa-printable-area').innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b-2 border-slate-900">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">clearLedger Billing</span>
+              <h2 class="text-xl font-extrabold tracking-tight text-slate-900">STATEMENT OF ACCOUNT</h2>
+              <p class="text-xs text-slate-500">Statement Date: ${escapeHtml(statementDate)}</p>
+            </div>
+            <div class="sm:text-right font-mono text-xs space-y-0.5">
+              <div class="text-[10px] font-sans font-bold uppercase text-slate-400">Account ID</div>
+              <div class="text-sm font-bold text-slate-900">${escapeHtml(rec.id)}</div>
+              <div class="text-slate-600">${rec.direction === 'payable' ? 'Payable (My Debt)' : 'Receivable'}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">${rec.direction === 'payable' ? 'Lender / Creditor' : 'Account Holder / Borrower'}</span>
+              <p class="font-bold text-sm text-slate-900">${escapeHtml(rec.name)}</p>
+              <p class="text-slate-600">${escapeHtml(rec.address)}</p>
+              ${channelInfo.length ? `<p class="text-[11px] text-slate-500 pt-1">${escapeHtml(channelInfo.join(' • '))}</p>` : ''}
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="flex justify-between"><span class="text-slate-500">Debt Use:</span><strong class="text-slate-900">${escapeHtml(rec.debtUse)}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Billing Date:</span><strong class="text-slate-900">${escapeHtml(rec.startDate)}</strong></div>
+              ${lastPaymentDateStr ? `<div class="flex justify-between"><span class="text-slate-500">Last Payment Date:</span><strong class="text-emerald-700">${escapeHtml(lastPaymentDateStr)}</strong></div>` : ''}
+              <div class="flex justify-between"><span class="text-slate-500">Due Date:</span><strong class="text-indigo-700">${escapeHtml(nextDue.dueDateStr)}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Due Amount:</span><strong class="font-mono text-emerald-700">${nextDue.hasNextDue ? formatMoney(m.monthlyDue) : formatMoney(0)}</strong></div>
+              <div class="flex justify-between"><span class="text-slate-500">Progress:</span><strong class="font-mono">${covered}/${m.months} Paid</strong></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-xl border border-slate-200"><span class="text-[10px] uppercase text-slate-400 block">Principal</span><strong class="font-mono text-sm">${formatMoney(m.principal)}</strong></div>
+            <div class="p-3 rounded-xl border border-slate-200"><span class="text-[10px] uppercase text-slate-400 block">Interest</span><strong class="font-mono text-sm text-amber-600">${formatMoney(m.totalInterest)}</strong></div>
+            <div class="p-3 rounded-xl border border-slate-200"><span class="text-[10px] uppercase text-slate-400 block">Paid to Date</span><strong class="font-mono text-sm text-emerald-700">${formatMoney(m.amountPaid)}</strong></div>
+            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><span class="text-[10px] uppercase text-indigo-700 block">Remaining Balance</span><strong class="font-mono text-sm text-indigo-950">${formatMoney(m.remainingBalance)}</strong></div>
+          </div>
+
+          ${remarksSection}
+
+          <p class="text-[11px] text-slate-500 leading-relaxed pt-3 border-t border-slate-200">
+            Notice: This Statement of Account reflects recorded balances as of ${escapeHtml(statementDate)} and does not waive accrued interest, late charges, or legal rights to recover any remaining unpaid obligation.
+          </p>
+        </div>
+      `;
+      document.getElementById('soa-modal').classList.remove('hidden');
       lucide.createIcons();
     }
-    function closeMarkPaidModal() {
-      pendingMarkPaid = null;
-      document.getElementById('mark-paid-modal').classList.add('hidden');
+
+    function closeSoaModal() {
+      document.getElementById('soa-modal').classList.add('hidden');
     }
 
     function copyBorrowerReminder(id) {
