@@ -892,6 +892,7 @@
       <div class="px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2 no-print">
         <div class="flex items-center gap-2"><i data-lucide="file-check-2" class="w-4 h-4 text-emerald-400"></i><span class="text-xs sm:text-sm font-bold">clearLedger &bull; Statement of Account</span></div>
         <div class="flex items-center gap-2">
+          <button id="soa-edit-due-btn" type="button" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold rounded-lg transition flex items-center gap-1.5"><i data-lucide="calendar-cog" class="w-3.5 h-3.5"></i><span>Change Due Date</span></button>
           <button id="soa-copy-reminder-btn" type="button" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold rounded-lg transition flex items-center gap-1.5"><i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Reminder</span></button>
           <button type="button" onclick="window.print()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i><span>Print / Save PDF</span></button>
           <button type="button" onclick="closeSoaModal()" class="p-1.5 text-slate-300 hover:text-white rounded-lg hover:bg-slate-800 transition"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -971,6 +972,39 @@
         <div class="flex items-center justify-end gap-2 pt-1">
           <button type="button" onclick="closeMarkPaidModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancel</button>
           <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition">Confirm Paid</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5A-2. CHANGE SOA DUE DATE MODAL -->
+  <div id="change-due-date-modal" class="hidden fixed inset-0 z-[64] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="calendar-cog" class="w-4 h-4 text-amber-400"></i>
+          <h3 class="text-sm font-bold">Change Current Due Date</h3>
+        </div>
+        <button type="button" onclick="closeChangeDueDateModal()" class="p-1 text-slate-300 hover:text-white rounded-lg hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="change-due-date-form" class="p-5 space-y-4">
+        <p id="change-due-date-subtitle" class="text-xs text-slate-600"></p>
+        <div>
+          <label for="new-soa-due-date" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">New Due Date (from Bank SOA) *</label>
+          <input type="date" id="new-soa-due-date" required class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-indigo-600 transition" />
+        </div>
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
+          <input type="checkbox" id="shift-subsequent-due-dates" checked class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600" />
+          <div class="text-xs">
+            <span class="font-semibold text-slate-800 block">Shift remaining schedule from this date</span>
+            <span class="text-[11px] text-slate-500">Uncheck if you only want to override the current installment's due date.</span>
+          </div>
+        </label>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeChangeDueDateModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition">Save Due Date</button>
         </div>
       </form>
     </div>
@@ -1238,18 +1272,38 @@
         startDate: rec.startDate || new Date().toISOString().split('T')[0],
         dueDate: rec.dueDate ? String(rec.dueDate) : '',
         advanceAllocation: rec.advanceAllocation === 'principal' ? 'principal' : 'next_due',
+        dueDateOverrides: (rec.dueDateOverrides && typeof rec.dueDateOverrides === 'object') ? rec.dueDateOverrides : {},
         notes: String(rec.notes || ''),
         paidMonths: paidList,
         paymentLog: normalizedLog
       };
     }
 
+    function formatIsoDateLocal(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
     function getInstallmentDueDateObj(rec, monthNum) {
-      const offset = Math.max(0, (Number(monthNum) || 1) - 1);
+      const mo = Math.max(1, Number(monthNum) || 1);
+      const overrideStr = rec.dueDateOverrides && rec.dueDateOverrides[String(mo)];
+      if (overrideStr) {
+        const op = String(overrideStr).split('-');
+        if (op.length === 3) {
+          const od = new Date(Number(op[0]), Number(op[1]) - 1, Number(op[2]));
+          if (!Number.isNaN(od.getTime())) {
+            od.setHours(0, 0, 0, 0);
+            return od;
+          }
+        }
+      }
+      const offset = mo - 1;
       const sourceStr = rec.dueDate ? String(rec.dueDate) : String(rec.startDate || '');
       const parts = sourceStr.split('-');
       const base = parts.length === 3 ? new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])) : new Date();
-      if (!rec.dueDate) base.setMonth(base.getMonth() + (Number(monthNum) || 1));
+      if (!rec.dueDate) base.setMonth(base.getMonth() + mo);
       else base.setMonth(base.getMonth() + offset);
       base.setHours(0, 0, 0, 0);
       return base;
@@ -2012,6 +2066,11 @@
         : '';
 
       document.getElementById('soa-copy-reminder-btn').onclick = () => copyBorrowerReminder(rec.id);
+      const editDueBtn = document.getElementById('soa-edit-due-btn');
+      if (editDueBtn) {
+        editDueBtn.classList.toggle('hidden', !nextDue.hasNextDue);
+        editDueBtn.onclick = () => openChangeDueDateModal(rec.id, nextDue.monthNum);
+      }
       document.getElementById('soa-printable-area').innerHTML = `
         <div class="space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b-2 border-slate-900">
@@ -2068,19 +2127,24 @@
       document.getElementById('soa-modal').classList.add('hidden');
     }
 
-    function copyBorrowerReminder(id) {
-      const raw = state.records.find(r => r.id === id);
-      if (!raw) return;
-      const rec = normalizeRecord(raw);
-      const m = calculateLoanMetrics(rec);
-      const nextDue = getNextDueInfo(rec, m);
-      const msg = nextDue.hasNextDue
-        ? `Hi ${rec.name},\nReminder from clearLedger (${rec.id}):\n• Next Due (Mo. ${nextDue.monthNum}): ${formatMoney(m.monthlyDue)} on ${nextDue.dueDateStr}\n• Remaining Balance: ${formatMoney(m.remainingBalance)}`
-        : `Hi ${rec.name}, account ${rec.id} is fully settled.`;
-      const ta = document.createElement('textarea'); ta.value = msg; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast(`Reminder copied for ${rec.name}!`); } catch (_) { showToast('Copy failed.', 'error'); }
-      finally { document.body.removeChild(ta); }
+    let pendingDueDateEdit = null;
+    function openChangeDueDateModal(recordId, monthNum) {
+      const idx = state.records.findIndex(r => r.id === recordId);
+      if (idx === -1) return;
+      const rec = normalizeRecord(state.records[idx], idx);
+      const mo = Math.max(1, Number(monthNum) || 1);
+      const currentDueObj = getInstallmentDueDateObj(rec, mo);
+      pendingDueDateEdit = { recordId, monthNum: mo };
+      document.getElementById('change-due-date-subtitle').textContent = `${rec.name} (${rec.id}) • Current Due (Mo. ${mo}): ${getInstallmentDueDate(rec, mo)}`;
+      document.getElementById('new-soa-due-date').value = formatIsoDateLocal(currentDueObj);
+      document.getElementById('shift-subsequent-due-dates').checked = true;
+      document.getElementById('change-due-date-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeChangeDueDateModal() {
+      pendingDueDateEdit = null;
+      document.getElementById('change-due-date-modal').classList.add('hidden');
     }
 
     function renderDashboard() {
@@ -2500,6 +2564,40 @@
       document.getElementById('add-category-form').addEventListener('submit', (e) => { e.preventDefault(); const inp = document.getElementById('new-category-name'); if (inp.value.trim()) { state.categories.push(inp.value.trim()); inp.value = ''; saveState(true); refreshAllUI(); } });
       document.getElementById('add-bank-form').addEventListener('submit', (e) => { e.preventDefault(); const inp = document.getElementById('new-bank-name'); if (inp.value.trim()) { state.banks.push(inp.value.trim()); inp.value = ''; saveState(true); refreshAllUI(); } });
       document.getElementById('add-ewallet-form').addEventListener('submit', (e) => { e.preventDefault(); const inp = document.getElementById('new-ewallet-name'); if (inp.value.trim()) { state.ewallets.push(inp.value.trim()); inp.value = ''; saveState(true); refreshAllUI(); } });
+
+      document.getElementById('change-due-date-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!pendingDueDateEdit) return;
+        const newDateStr = document.getElementById('new-soa-due-date').value;
+        if (!newDateStr) return;
+        const shiftSubsequent = Boolean(document.getElementById('shift-subsequent-due-dates').checked);
+        const { recordId, monthNum } = pendingDueDateEdit;
+        const idx = state.records.findIndex(r => r.id === recordId);
+        if (idx === -1) return closeChangeDueDateModal();
+
+        const rec = normalizeRecord(state.records[idx], idx);
+        const parts = newDateStr.split('-');
+        const newDueObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+
+        if (shiftSubsequent) {
+          const anchor = new Date(newDueObj.getFullYear(), newDueObj.getMonth() - (monthNum - 1), newDueObj.getDate());
+          rec.dueDate = formatIsoDateLocal(anchor);
+          const nextOverrides = {};
+          Object.entries(rec.dueDateOverrides || {}).forEach(([k, v]) => {
+            if (Number(k) < monthNum) nextOverrides[k] = v;
+          });
+          rec.dueDateOverrides = nextOverrides;
+        } else {
+          rec.dueDateOverrides = { ...(rec.dueDateOverrides || {}), [String(monthNum)]: newDateStr };
+        }
+
+        state.records[idx] = rec;
+        saveState(true);
+        closeChangeDueDateModal();
+        refreshAllUI();
+        openSoaModal(recordId);
+        showToast(`Updated Mo. ${monthNum} due date to ${newDateStr}.`);
+      });
 
       document.getElementById('mark-paid-form').addEventListener('submit', (e) => {
         e.preventDefault();
