@@ -298,6 +298,11 @@
           <span>Debt Records</span>
           <span id="sidebar-record-count" class="ml-auto text-[11px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
         </button>
+        <button data-nav="people" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-left">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>People</span>
+          <span id="sidebar-people-count" class="ml-auto text-[11px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+        </button>
         <button data-nav="transactions" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition text-left">
           <i data-lucide="receipt-text" class="w-4 h-4"></i>
           <span>Transactions</span>
@@ -528,6 +533,28 @@
             <h3 class="text-sm font-bold text-slate-900">No debt records found</h3>
             <p class="text-xs text-slate-500 mt-1 mb-4">Adjust your search filters or create a new debt record.</p>
             <button type="button" onclick="openAddRecordTab()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition">+ Add New Debt Record</button>
+          </div>
+        </section>
+
+        <!-- PEOPLE / PROFILES DIRECTORY -->
+        <section id="view-people" class="hidden space-y-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+            <div class="relative flex-1">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i data-lucide="search" class="w-4 h-4"></i></span>
+              <input type="text" id="people-search-input" placeholder="Search person name or address..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-600 transition" />
+            </div>
+            <button type="button" onclick="openAddRecordTab()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 shrink-0">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+              <span>Add Debt Record</span>
+            </button>
+          </div>
+
+          <div id="people-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+          <div id="people-empty-state" class="hidden bg-white rounded-2xl border border-slate-200/80 p-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3"><i data-lucide="users" class="w-6 h-6"></i></div>
+            <h3 class="text-sm font-bold text-slate-900">No people profiles yet</h3>
+            <p class="text-xs text-slate-500 mt-1">Profiles are created automatically when you add debt records.</p>
           </div>
         </section>
 
@@ -862,9 +889,9 @@
     <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30 flex items-center justify-around px-1 py-1.5 no-print">
       <button type="button" data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold transition"><i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i><span>Dashboard</span></button>
       <button type="button" data-nav="records" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold transition"><i data-lucide="file-spreadsheet" class="w-5 h-5 mb-0.5"></i><span>Records</span></button>
+      <button type="button" data-nav="people" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold transition"><i data-lucide="users" class="w-5 h-5 mb-0.5"></i><span>People</span></button>
       <button type="button" data-nav="transactions" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold transition"><i data-lucide="receipt-text" class="w-5 h-5 mb-0.5"></i><span>Txns</span></button>
-      <button type="button" data-nav="add-record" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold transition"><i data-lucide="plus-circle" class="w-5 h-5 mb-0.5"></i><span>Add Debt</span></button>
-      <button type="button" data-nav="categories" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold transition"><i data-lucide="tags" class="w-5 h-5 mb-0.5"></i><span>Uses</span></button>
+      <button type="button" data-nav="add-record" class="mobile-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[11px] font-semibold transition"><i data-lucide="plus-circle" class="w-5 h-5 mb-0.5"></i><span>Add</span></button>
     </nav>
   </div>
 
@@ -883,6 +910,26 @@
         </div>
       </div>
       <div id="modal-view-body" class="p-5 sm:p-6 max-h-[82vh] overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- 3B. PERSON PROFILE MODAL -->
+  <div id="person-profile-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+      <div class="px-5 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <span class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold block">Person Profile</span>
+          <h3 id="person-modal-name" class="text-base font-bold truncate">Person Name</h3>
+          <p id="person-modal-address" class="text-xs text-slate-300 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="person-modal-add-btn" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg transition flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>New Debt</span>
+          </button>
+          <button type="button" onclick="closePersonProfileModal()" class="p-1.5 text-slate-300 hover:text-white rounded-lg hover:bg-slate-800 transition"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div id="person-modal-body" class="p-5 sm:p-6 max-h-[82vh] overflow-y-auto space-y-4"></div>
     </div>
   </div>
 
@@ -1718,7 +1765,7 @@
 
     function switchTab(tabName) {
       state.activeTab = tabName;
-      ['dashboard', 'records', 'transactions', 'add-record', 'categories'].forEach(v => document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== tabName));
+      ['dashboard', 'records', 'people', 'transactions', 'add-record', 'categories'].forEach(v => document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== tabName));
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.nav === tabName;
         btn.className = active ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm transition text-left' : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition text-left';
@@ -2329,106 +2376,81 @@
       lucide.createIcons();
     }
 
-    function openTransactionAck(recordId, txId) {
-      const raw = state.records.find(r => r.id === recordId);
-      if (!raw) return;
-      const rec = normalizeRecord(raw);
-      const entry = rec.paymentLog.find(e => e.id === txId) || null;
-      const moMatch = String(entry?.type || '').match(/Month\s+(\d+)/i);
-      const mo = moMatch ? Math.max(1, parseInt(moMatch[1], 10)) : 1;
-      openAckModal(recordId, mo, entry);
-    }
-
     function renderTransactionsPage() {
-      const allTx = [];
-      state.records.forEach((raw, idx) => {
-        const rec = normalizeRecord(raw, idx);
-        (rec.paymentLog || []).forEach(entry => {
-          allTx.push({
-            rec,
-            entry,
-            amount: Number(entry.amount) || 0,
-            dateStr: String(entry.date || '')
-          });
+      const entries = [];
+      state.records.forEach((raw, i) => {
+        const rec = normalizeRecord(raw, i);
+        const m = calculateLoanMetrics(rec);
+        (rec.paymentLog || []).forEach(log => {
+          const matchMo = String(log.type || '').match(/Month\s+(\d+)/i);
+          const mo = matchMo ? Math.min(m.months, Math.max(1, parseInt(matchMo[1], 10))) : 1;
+          entries.push({ rec, log, mo });
         });
       });
 
-      allTx.sort((a, b) => b.dateStr.localeCompare(a.dateStr) || String(b.entry.id).localeCompare(String(a.entry.id)));
+      entries.sort((a, b) => String(b.log.date || '').localeCompare(String(a.log.date || '')));
 
-      const collectedTotal = allTx.filter(t => t.rec.direction !== 'payable').reduce((s, t) => s + t.amount, 0);
-      const paidOutTotal = allTx.filter(t => t.rec.direction === 'payable').reduce((s, t) => s + t.amount, 0);
-
-      const txCountBadge = document.getElementById('sidebar-tx-count');
-      if (txCountBadge) txCountBadge.textContent = String(allTx.length);
-      const kpiCollected = document.getElementById('tx-kpi-collected');
-      const kpiPaidOut = document.getElementById('tx-kpi-paid-out');
-      const kpiCount = document.getElementById('tx-kpi-count');
-      if (kpiCollected) kpiCollected.textContent = formatMoney(collectedTotal);
-      if (kpiPaidOut) kpiPaidOut.textContent = formatMoney(paidOutTotal);
-      if (kpiCount) kpiCount.textContent = String(allTx.length);
+      const collected = entries.filter(x => x.rec.direction !== 'payable').reduce((s, x) => s + (Number(x.log.amount) || 0), 0);
+      const paidOut = entries.filter(x => x.rec.direction === 'payable').reduce((s, x) => s + (Number(x.log.amount) || 0), 0);
+      const elCol = document.getElementById('tx-kpi-collected');
+      const elOut = document.getElementById('tx-kpi-paid-out');
+      const elCnt = document.getElementById('tx-kpi-count');
+      const sbCnt = document.getElementById('sidebar-tx-count');
+      if (elCol) elCol.textContent = formatMoney(collected);
+      if (elOut) elOut.textContent = formatMoney(paidOut);
+      if (elCnt) elCnt.textContent = String(entries.length);
+      if (sbCnt) sbCnt.textContent = String(entries.length);
 
       const q = (document.getElementById('tx-search-input')?.value || '').trim().toLowerCase();
-      const dirFilter = document.getElementById('tx-filter-direction')?.value || 'ALL';
-      const chanFilter = document.getElementById('tx-filter-channel')?.value || 'ALL';
+      const dir = document.getElementById('tx-filter-direction')?.value || 'ALL';
+      const ch = document.getElementById('tx-filter-channel')?.value || 'ALL';
 
-      const filtered = allTx.filter(({ rec, entry }) => {
-        const okDir = dirFilter === 'ALL' || rec.direction === dirFilter;
-        const chan = String(entry.channel || '');
-        const okChan = chanFilter === 'ALL' || chan.toLowerCase().includes(chanFilter.toLowerCase());
-        const okQuery = !q || [rec.name, rec.id, entry.type, entry.channel, entry.reference, entry.note, entry.date].some(v => String(v || '').toLowerCase().includes(q));
-        return okDir && okChan && okQuery;
+      const filtered = entries.filter(({ rec, log }) => {
+        const okDir = dir === 'ALL' || rec.direction === dir;
+        const okCh = ch === 'ALL' || String(log.channel || '').toLowerCase().includes(ch.toLowerCase());
+        const okQ = !q || [rec.name, rec.id, log.reference, log.channel, log.type, log.note].some(v => String(v || '').toLowerCase().includes(q));
+        return okDir && okCh && okQ;
       });
 
       const tbody = document.getElementById('tx-table-body');
       const cards = document.getElementById('tx-mobile-cards');
-      const wrap = document.getElementById('tx-desktop-wrapper');
       const empty = document.getElementById('tx-empty-state');
-      if (!tbody || !cards || !wrap || !empty) return;
+      const wrap = document.getElementById('tx-desktop-wrapper');
+      if (!tbody || !cards || !empty || !wrap) return;
 
       if (!filtered.length) {
-        tbody.innerHTML = '';
-        cards.innerHTML = '';
-        wrap.classList.add('hidden');
-        empty.classList.remove('hidden');
+        tbody.innerHTML = ''; cards.innerHTML = ''; wrap.classList.add('hidden'); empty.classList.remove('hidden');
         return;
       }
-      empty.classList.add('hidden');
-      wrap.classList.remove('hidden');
+      empty.classList.add('hidden'); wrap.classList.remove('hidden');
 
-      tbody.innerHTML = filtered.map(({ rec, entry, amount }) => {
+      tbody.innerHTML = filtered.map(({ rec, log, mo }) => {
+        const safeLog = encodeURIComponent(JSON.stringify(log));
         const isPayable = rec.direction === 'payable';
-        const badge = isPayable
-          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Paid Out</span>`
-          : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Collected</span>`;
-        const formattedDate = entry.date ? new Date(entry.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
         return `
           <tr class="hover:bg-slate-50/90 transition">
-            <td class="py-3.5 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(formattedDate)}</td>
-            <td class="py-3.5 px-4"><div class="font-bold text-slate-900">${escapeHtml(rec.name)}</div><div class="text-[11px] font-mono text-slate-400">${escapeHtml(rec.id)}</div></td>
-            <td class="py-3.5 px-4"><div class="flex items-center gap-1.5 flex-wrap">${badge}<span class="text-xs font-semibold text-slate-700">${escapeHtml(entry.channel || 'Cash')}</span></div><div class="text-[11px] text-slate-500">${escapeHtml(entry.type || 'Installment Payment')}</div></td>
-            <td class="py-3.5 px-4 font-mono text-xs text-slate-600">${escapeHtml(entry.reference || '—')}</td>
-            <td class="py-3.5 px-4 text-right font-mono font-bold ${isPayable ? 'text-amber-700' : 'text-emerald-700'}">${isPayable ? '-' : '+'}${formatMoney(amount)}</td>
-            <td class="py-3.5 px-4 text-center"><button type="button" onclick="openTransactionAck('${rec.id}', '${entry.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">Receipt</button></td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-600">${escapeHtml(log.date)}</td>
+            <td class="py-3.5 px-4"><div class="font-bold text-slate-900">${escapeHtml(rec.name)}</div><div class="text-[10px] font-mono text-slate-400">${escapeHtml(rec.id)}</div></td>
+            <td class="py-3.5 px-4"><div class="text-xs font-semibold text-slate-800">${escapeHtml(log.type)}</div><div class="text-[11px] text-slate-500">${escapeHtml(log.channel || 'Cash')}</div></td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-600">${escapeHtml(log.reference || '—')}</td>
+            <td class="py-3.5 px-4 text-right font-mono font-bold ${isPayable ? 'text-amber-700' : 'text-emerald-700'}">${isPayable ? '-' : '+'}${formatMoney(log.amount)}</td>
+            <td class="py-3.5 px-4 text-center"><button type="button" onclick="openAckModal('${rec.id}', ${mo}, JSON.parse(decodeURIComponent('${safeLog}')))" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Receipt</button></td>
           </tr>
         `;
       }).join('');
 
-      cards.innerHTML = filtered.map(({ rec, entry, amount }) => {
+      cards.innerHTML = filtered.map(({ rec, log, mo }) => {
+        const safeLog = encodeURIComponent(JSON.stringify(log));
         const isPayable = rec.direction === 'payable';
-        const formattedDate = entry.date ? new Date(entry.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
         return `
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2.5">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-2">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="text-[10px] font-mono text-slate-400">${escapeHtml(formattedDate)} &bull; ${escapeHtml(rec.id)}</div>
-                <h3 class="text-sm font-bold text-slate-900">${escapeHtml(rec.name)}</h3>
-                <p class="text-xs text-slate-500">${escapeHtml(entry.channel || 'Cash')} &bull; ${escapeHtml(entry.type || 'Payment')}</p>
-              </div>
-              <span class="font-mono text-sm font-bold ${isPayable ? 'text-amber-700' : 'text-emerald-700'}">${isPayable ? '-' : '+'}${formatMoney(amount)}</span>
+              <div class="min-w-0"><span class="text-[10px] font-mono text-slate-400">${escapeHtml(log.date)} &bull; ${escapeHtml(rec.id)}</span><h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(rec.name)}</h3><p class="text-xs text-slate-500">${escapeHtml(log.type)} &bull; ${escapeHtml(log.channel || 'Cash')}</p></div>
+              <span class="font-mono text-sm font-bold shrink-0 ${isPayable ? 'text-amber-700' : 'text-emerald-700'}">${isPayable ? '-' : '+'}${formatMoney(log.amount)}</span>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-              <span class="font-mono text-slate-500 truncate">Ref: ${escapeHtml(entry.reference || '—')}</span>
-              <button type="button" onclick="openTransactionAck('${rec.id}', '${entry.id}')" class="px-3 py-1 rounded-lg font-semibold bg-indigo-50 text-indigo-700">Receipt</button>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] font-mono text-slate-500 truncate">Ref: ${escapeHtml(log.reference || '—')}</span>
+              <button type="button" onclick="openAckModal('${rec.id}', ${mo}, JSON.parse(decodeURIComponent('${safeLog}')))" class="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700">Receipt</button>
             </div>
           </div>
         `;
@@ -2436,7 +2458,150 @@
       lucide.createIcons();
     }
 
-    function refreshAllUI() { renderDashboard(); renderRecordsDirectory(); renderTransactionsPage(); populateFormDropdowns(); renderCategoriesAndBanks(); }
+    function refreshAllUI() { renderDashboard(); renderRecordsDirectory(); renderPeopleDirectory(); renderTransactionsPage(); populateFormDropdowns(); renderCategoriesAndBanks(); }
+
+    function getGroupedPeople() {
+      const map = new Map();
+      state.records.forEach((raw, i) => {
+        const rec = normalizeRecord(raw, i);
+        const key = rec.name.trim().toLowerCase();
+        const m = calculateLoanMetrics(rec);
+        const isSettled = m.remainingBalance <= 0.005;
+        if (!map.has(key)) {
+          map.set(key, {
+            key,
+            name: rec.name.trim(),
+            address: rec.address.trim(),
+            direction: rec.direction,
+            records: [],
+            totalBalance: 0,
+            totalPaid: 0,
+            activeCount: 0,
+            settledCount: 0
+          });
+        }
+        const entry = map.get(key);
+        if (!entry.address && rec.address) entry.address = rec.address.trim();
+        entry.records.push({ rec, m, isSettled });
+        entry.totalBalance += m.remainingBalance;
+        entry.totalPaid += m.amountPaid;
+        if (isSettled) entry.settledCount++;
+        else entry.activeCount++;
+      });
+      return Array.from(map.values()).sort((a, b) => b.totalBalance - a.totalBalance || a.name.localeCompare(b.name));
+    }
+
+    function renderPeopleDirectory() {
+      const allPeople = getGroupedPeople();
+      const sidebarPeopleCount = document.getElementById('sidebar-people-count');
+      if (sidebarPeopleCount) sidebarPeopleCount.textContent = String(allPeople.length);
+
+      const grid = document.getElementById('people-grid');
+      const empty = document.getElementById('people-empty-state');
+      if (!grid || !empty) return;
+
+      const q = (document.getElementById('people-search-input')?.value || '').trim().toLowerCase();
+      const filtered = allPeople.filter(p => !q || p.name.toLowerCase().includes(q) || p.address.toLowerCase().includes(q));
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(p => {
+        const initials = p.name.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+        const safeKey = encodeURIComponent(p.key);
+        return `
+          <div onclick="openPersonProfileModal(decodeURIComponent('${safeKey}'))" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:border-indigo-300 hover:shadow-md transition cursor-pointer space-y-3">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(p.name)}</h3>
+                <p class="text-xs text-slate-500 truncate">${escapeHtml(p.address || 'No address')}</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-50 text-center">
+              <div><span class="text-[10px] text-slate-400 block">Active</span><span class="text-xs font-bold font-mono text-indigo-700">${p.activeCount}</span></div>
+              <div class="border-x border-slate-200"><span class="text-[10px] text-slate-400 block">Settled</span><span class="text-xs font-bold font-mono text-emerald-700">${p.settledCount}</span></div>
+              <div><span class="text-[10px] text-slate-400 block">Records</span><span class="text-xs font-bold font-mono text-slate-700">${p.records.length}</span></div>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1">
+              <span class="text-slate-500">Remaining Balance:</span>
+              <span class="font-mono font-bold ${p.totalBalance > 0.005 ? 'text-rose-600' : 'text-emerald-700'}">${formatMoney(p.totalBalance)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openPersonProfileModal(personKey) {
+      const person = getGroupedPeople().find(p => p.key === personKey);
+      if (!person) return;
+      document.getElementById('person-modal-name').textContent = person.name;
+      document.getElementById('person-modal-address').textContent = person.address || 'No address provided';
+      document.getElementById('person-modal-add-btn').onclick = () => startNewDebtForPerson(person.name, person.address, person.direction);
+
+      const activeList = person.records.filter(x => !x.isSettled);
+      const pastList = person.records.filter(x => x.isSettled);
+
+      const renderGroup = (title, items, emptyText) => {
+        if (!items.length) return `<div><h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">${title}</h4><p class="text-xs text-slate-400 p-3 rounded-xl bg-slate-50 border border-slate-100">${emptyText}</p></div>`;
+        return `
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">${title} (${items.length})</h4>
+            <div class="space-y-2">
+              ${items.map(({ rec, m, isSettled }) => `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-mono text-[11px] font-bold text-slate-500">${escapeHtml(rec.id)}</span>
+                      <span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-indigo-50 text-indigo-700">${escapeHtml(rec.debtUse)}</span>
+                      ${isSettled ? `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-100 text-emerald-700">Settled</span>` : `<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-100 text-amber-800">Active</span>`}
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">Principal: <strong class="font-mono">${formatMoney(m.principal)}</strong> &bull; Balance: <strong class="font-mono ${isSettled ? 'text-emerald-700' : 'text-rose-600'}">${formatMoney(m.remainingBalance)}</strong></p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="closePersonProfileModal(); openViewModal('${rec.id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg">Details</button>
+                    <button type="button" onclick="closePersonProfileModal(); openSoaModal('${rec.id}')" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs font-semibold rounded-lg">SOA</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      };
+
+      document.getElementById('person-modal-body').innerHTML = `
+        <div class="grid grid-cols-3 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+          <div><span class="text-[10px] uppercase text-slate-400 block">Total Records</span><strong class="font-mono text-sm text-slate-900">${person.records.length}</strong></div>
+          <div class="border-x border-slate-200"><span class="text-[10px] uppercase text-slate-400 block">Total Paid</span><strong class="font-mono text-sm text-emerald-700">${formatMoney(person.totalPaid)}</strong></div>
+          <div><span class="text-[10px] uppercase text-slate-400 block">Remaining</span><strong class="font-mono text-sm text-rose-600">${formatMoney(person.totalBalance)}</strong></div>
+        </div>
+        ${renderGroup('Current / Active Records', activeList, 'No active unpaid records.')}
+        ${renderGroup('Past / Settled Records', pastList, 'No settled records yet.')}
+      `;
+      document.getElementById('person-profile-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePersonProfileModal() {
+      document.getElementById('person-profile-modal').classList.add('hidden');
+    }
+
+    function startNewDebtForPerson(name, address, direction = 'receivable') {
+      closePersonProfileModal();
+      resetRecordForm();
+      document.getElementById('dir-payable').checked = direction === 'payable';
+      document.getElementById('dir-receivable').checked = direction !== 'payable';
+      syncRecordDirectionUI();
+      document.getElementById('debtor-name').value = name || '';
+      document.getElementById('debtor-address').value = address || '';
+      switchTab('add-record');
+      showToast(`Pre-filled details for ${name}.`, 'info');
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
       registerOfflineManifestAndWorker();
@@ -2518,6 +2683,7 @@
       document.getElementById('records-search-input').addEventListener('input', renderRecordsDirectory);
       document.getElementById('records-filter-category').addEventListener('change', renderRecordsDirectory);
       document.getElementById('records-filter-bank').addEventListener('change', renderRecordsDirectory);
+      document.getElementById('people-search-input')?.addEventListener('input', renderPeopleDirectory);
       document.getElementById('tx-search-input')?.addEventListener('input', renderTransactionsPage);
       document.getElementById('tx-filter-direction')?.addEventListener('change', renderTransactionsPage);
       document.getElementById('tx-filter-channel')?.addEventListener('change', renderTransactionsPage);
